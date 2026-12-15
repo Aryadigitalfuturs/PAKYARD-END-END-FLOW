@@ -1,0 +1,25 @@
+{
+    "name": "pakyard-e2e",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Automated browser tests (Playwright) for the PAKYARD web app",
+    "scripts": {
+        "test": "playwright test --project=drinkpak inbound-flow --retries=0",
+        "test:watch": "playwright test --project=drinkpak inbound-flow --retries=0 --headed",
+        "test:all": "playwright test",
+        "test:all:watch": "playwright test --headed",
+        "login": "playwright test --project=setup --headed",
+        "test:ui": "playwright test --ui",
+        "test:login": "playwright test --project=login-page",
+        "test:smoke": "playwright test --project=drinkpak smoke",
+        "test:inbound": "playwright test --project=drinkpak inbound-flow --retries=0 --headed",
+        "test:inbound:report": "playwright test --project=drinkpak inbound-flow --retries=0 --headed; playwright show-report",
+        "test:all:report": "playwright test; playwright show-report",
+        "report": "playwright show-report"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.56.0",
+        "@types/node": "^22.0.0",
+        "dotenv": "^16.4.5"
+    }
+}

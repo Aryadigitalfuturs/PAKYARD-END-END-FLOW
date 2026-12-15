@@ -1,0 +1,21 @@
+[
+    {
+        "run": true,
+        "receiptId": "RDC00013W",
+        "customer": "TES",
+        "orderType": "FTL",
+        "contact": "QA Automation",
+        "phone": "2025550123",
+        "email": "qa.automation@example.com",
+        "comments": "Created by automated Playwright test",
+
+        "carrier": "Averitt Express",
+        "driverName": "QA Driver",
+        "trailerType": "Dry Van",
+        "checkInComment": "On Time",
+
+        "inspectorName": "QA Inspector",
+        "unloaderName": "QA Unloader",
+        "checkoutRemarks": "Checked out by automated Playwright test"
+    }
+]
