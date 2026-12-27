@@ -34,7 +34,7 @@ const RULES: Rule[] = [
         }),
     },
     {
-        when: /session=expired|Session was lost|sent to login/i,
+        when: /session=expired|Session was lost|sent to login|waitForResponse.*check-in-list/i,
         say: () => ({
             what: 'PAKYARD logged the test user out in the middle of the test.',
             check: 'The saved login has expired. Run "npm run login" to sign in again, then run the test again.',

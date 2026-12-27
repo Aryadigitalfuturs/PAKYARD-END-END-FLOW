@@ -152,3 +152,32 @@ async function finishLogin(page: Page, facility?: string) {
     await page.waitForURL(isInsideApp, { timeout: 45_000 });
     await expect(page).not.toHaveURL(/\/(login|select-facility)/);
 }
+
+/**
+ * Makes sure the test is really logged in before it starts.
+ *
+ * PAKYARD sometimes refuses a freshly saved login the very first time it is used and
+ * shows "Session Expired". If that happens, this signs in again (inside the test's own
+ * browser window) and carries on, instead of the test waiting a minute and failing.
+ */
+export async function ensureLoggedIn(page: Page, facility?: string) {
+    const onLoginPage = () => new URL(page.url()).pathname.startsWith('/login');
+    for (let attempt = 1; attempt <= 2; attempt++) {
+        await page.goto('/home');
+        await page.waitForLoadState('networkidle').catch(() => {});
+        if (!onLoginPage()) return;
+
+        console.log(`⚠️ PAKYARD showed the login screen (attempt ${attempt}) — signing in again.`);
+        const username = process.env.DRINKPAK_USERNAME;
+        const password = process.env.DRINKPAK_PASSWORD;
+        if (username && password) await loginAs(page, username, password, facility);
+        else await loginWithMicrosoft(page, facility);
+        // Keep the fresh login, so the next run starts with a login that works (instead of signing in again)
+        await page.context().storageState({ path: '.auth/drinkpak.json' }).catch(() => {});
+    }
+    await page.goto('/home');
+    await page.waitForLoadState('networkidle').catch(() => {});
+    if (onLoginPage()) {
+        throw new Error('Session was lost — PAKYARD keeps sending the test to login even after signing in again.');
+    }
+}

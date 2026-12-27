@@ -1,0 +1,269 @@
+import fs from 'fs';
+import path from 'path';
+import type { FullConfig, FullResult, Reporter, TestCase, TestResult, TestStep } from '@playwright/test/reporter';
+
+/**
+ * Builds a one-page dashboard after every run: dashboard-report/index.html
+ *   - Pass / Fail / Total
+ *   - the inbound flow stage by stage (Login → Appointment → Check In → Seal → … → Check Out)
+ *   - plain-language reasons for failures, with links to screenshots and videos
+ *   - the last few runs
+ *
+ * To add or rename a stage: edit STAGES below. "steps" are the numbers of the
+ * test.step('N. …') blocks in tests/inbound-flow.spec.ts that belong to the stage.
+ */
+
+type StageStatus = 'passed' | 'failed' | 'not-run';
+
+const STAGES: { name: string; steps: number[] }[] = [
+    { name: 'Login', steps: [] }, // taken from the sign-in (setup) test
+    { name: 'Appointment', steps: [1] },
+    { name: 'Check In', steps: [2, 3] }, // check-in + dock door
+    { name: 'Seal', steps: [4] },
+    { name: 'Inspection', steps: [5] },
+    { name: 'Upload Document', steps: [6] },
+    { name: 'Unloading', steps: [7] },
+    { name: 'Document Verification', steps: [8] },
+    { name: 'Check Out', steps: [9] },
+];
+
+type Rec = {
+    id: string;
+    title: string;
+    project: string;
+    file: string;
+    status: 'passed' | 'failed' | 'skipped' | 'flaky';
+    durationMs: number;
+    errorText: string;
+    friendly: { what?: string; where?: string; check?: string };
+    links: { label: string; href: string }[];
+    steps: { n: number; title: string; failed: boolean; durationMs: number }[];
+};
+
+const strip = (s: string) => s.replace(/\u001b\[[0-9;]*m/g, '');
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const dur = (ms: number) => {
+    if (ms < 1000) return `${Math.round(ms)} ms`;
+    const s = Math.round(ms / 1000);
+    return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+};
+
+class DashboardReporter implements Reporter {
+    private config!: FullConfig;
+    private startedAt = new Date();
+    private records = new Map<string, Rec>();
+    private outDir = path.resolve(process.cwd(), 'dashboard-report');
+
+    onBegin(config: FullConfig) {
+        this.config = config;
+        this.startedAt = new Date();
+    }
+
+    onTestEnd(test: TestCase, result: TestResult) {
+        // Retries call this again for the same test — the last attempt wins
+        const failed = result.status === 'failed' || result.status === 'timedOut' || result.status === 'interrupted';
+        const status: Rec['status'] =
+            result.status === 'skipped' ? 'skipped' : failed ? 'failed' : result.retry > 0 ? 'flaky' : 'passed';
+
+        // Numbered test.step blocks ("4. Seal"), wherever they sit in the step tree
+        const steps: Rec['steps'] = [];
+        const walk = (list: TestStep[]) => {
+            for (const s of list) {
+                const m = s.category === 'test.step' ? s.title.match(/^(\d+)\.\s/) : null;
+                if (m) steps.push({ n: Number(m[1]), title: s.title, failed: !!s.error, durationMs: s.duration });
+                walk(s.steps);
+            }
+        };
+        walk(result.steps);
+
+        const ann = (needle: string) => test.annotations.find((a) => a.type.includes(needle))?.description;
+        const links: Rec['links'] = [];
+        for (const a of result.attachments) {
+            if (!a.path) continue;
+            const label = a.name === 'screenshot' ? 'Screenshot' : a.name === 'video' ? 'Video' : a.name === 'trace' ? 'Trace' : '';
+            if (label) links.push({ label, href: encodeURI(path.relative(this.outDir, a.path).split(path.sep).join('/')) });
+        }
+
+        this.records.set(test.id, {
+            id: test.id,
+            title: test.titlePath().slice(3).join(' › ') || test.title,
+            project: test.parent.project()?.name ?? '',
+            file: path.basename(test.location.file),
+            status,
+            durationMs: result.duration,
+            errorText: strip(result.errors.map((e) => e.message ?? '').join('\n\n')).trim(),
+            friendly: { what: ann('What went wrong'), where: ann('Where'), check: ann('What to check') },
+            links,
+            steps,
+        });
+    }
+
+    onEnd(result: FullResult) {
+        const all = [...this.records.values()];
+        const count = (s: Rec['status']) => all.filter((r) => r.status === s).length;
+        const total = all.length;
+        const passed = count('passed') + count('flaky');
+        const failed = count('failed');
+        const skipped = count('skipped');
+
+        const setup = all.find((r) => r.project === 'setup' || /auth\.setup/.test(r.file));
+        const flows = all.filter((r) => /inbound-flow\.spec\.ts$/.test(r.file));
+        const others = all.filter((r) => !flows.includes(r) && r !== setup);
+
+        // --- stage status for one inbound test
+        const loginStatus: StageStatus = !setup ? 'not-run' : setup.status === 'failed' ? 'failed' : setup.status === 'skipped' ? 'not-run' : 'passed';
+        const stageOf = (r: Rec, idx: number): { status: StageStatus; ms: number } => {
+            if (idx === 0) return { status: loginStatus, ms: setup?.durationMs ?? 0 };
+            const mine = r.steps.filter((s) => STAGES[idx].steps.includes(s.n));
+            if (!mine.length) return { status: 'not-run', ms: 0 };
+            return { status: mine.some((s) => s.failed) ? 'failed' : 'passed', ms: mine.reduce((t, s) => t + s.durationMs, 0) };
+        };
+
+        // --- history
+        const historyFile = path.join(this.outDir, 'history.json');
+        let history: { when: string; total: number; passed: number; failed: number; skipped: number; durationMs: number }[] = [];
+        try {
+            history = JSON.parse(fs.readFileSync(historyFile, 'utf8'));
+        } catch {
+            history = [];
+        }
+        const runMs = Date.now() - this.startedAt.getTime();
+        history.push({ when: this.startedAt.toISOString(), total, passed, failed, skipped, durationMs: runMs });
+        history = history.slice(-15);
+
+        const site = (this.config.projects[0]?.use as { baseURL?: string } | undefined)?.baseURL ?? process.env.PAKYARD_URL ?? '';
+        const overallOk = failed === 0 && result.status !== 'failed' && total > 0;
+
+        // ---------- HTML ----------
+        const chip = (s: StageStatus | Rec['status']) => {
+            const map: Record<string, [string, string]> = {
+                passed: ['Passed', 'ok'],
+                flaky: ['Passed (retry)', 'ok'],
+                failed: ['Failed', 'bad'],
+                skipped: ['Skipped', 'mute'],
+                'not-run': ['Not run', 'mute'],
+            };
+            const [label, cls] = map[s];
+            return `<span class="chip ${cls}">${label}</span>`;
+        };
+
+        const stageHeader = STAGES.map((s) => `<th>${esc(s.name)}</th>`).join('');
+        const stageTotals = STAGES.map((_, i) => {
+            const cells = flows.map((f) => stageOf(f, i).status);
+            const p = cells.filter((c) => c === 'passed').length;
+            const f = cells.filter((c) => c === 'failed').length;
+            return `<td><span class="ok-text">${p} passed</span><br><span class="bad-text">${f} failed</span></td>`;
+        }).join('');
+
+        const flowRows = flows
+            .map((f) => {
+                const cells = STAGES.map((_, i) => {
+                    const st = stageOf(f, i);
+                    return `<td class="stage ${st.status}">${chip(st.status)}${st.ms ? `<div class="sub">${dur(st.ms)}</div>` : ''}</td>`;
+                }).join('');
+                return `<tr><td class="name">${esc(f.title)}<div class="sub">${esc(f.file)} · ${dur(f.durationMs)}</div></td><td>${chip(f.status)}</td>${cells}</tr>`;
+            })
+            .join('');
+
+        const detail = (r: Rec) => {
+            const fr = r.friendly;
+            const failedStep = r.steps.find((s) => s.failed);
+            return `<article class="fail">
+  <h3>${esc(r.title)} ${chip('failed')}</h3>
+  ${fr.what ? `<p><b>What went wrong:</b> ${esc(fr.what)}</p>` : ''}
+  ${fr.where || failedStep ? `<p><b>Where:</b> ${esc((fr.where ?? `Step "${failedStep?.title}"`).replace(/^Step /, 'Step '))}</p>` : ''}
+  ${fr.check ? `<p><b>What to check:</b> ${esc(fr.check)}</p>` : ''}
+  <p class="links">${r.links.map((l) => `<a href="${l.href}" target="_blank">${l.label}</a>`).join(' · ')}</p>
+  <details><summary>Technical error (for developers)</summary><pre>${esc(r.errorText || 'No error text recorded.')}</pre></details>
+</article>`;
+        };
+
+        const failures = all.filter((r) => r.status === 'failed');
+        const otherRows = [...others].sort((a, b) => Number(b.status === 'failed') - Number(a.status === 'failed'))
+            .map((r) => `<tr><td class="name">${esc(r.title)}<div class="sub">${esc(r.project)} · ${esc(r.file)}</div></td><td>${chip(r.status)}</td><td>${dur(r.durationMs)}</td></tr>`)
+            .join('');
+
+        const historyRows = [...history].reverse().slice(0, 10)
+            .map((h) => `<tr><td>${esc(new Date(h.when).toLocaleString())}</td><td>${h.total}</td><td class="ok-text">${h.passed}</td><td class="bad-text">${h.failed}</td><td>${h.skipped}</td><td>${dur(h.durationMs)}</td></tr>`)
+            .join('');
+
+        const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAKYARD Test Dashboard</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14181f;--mute:#667085;--line:#e4e7ec;--ok:#067647;--ok-bg:#d1fadf;--bad:#b42318;--bad-bg:#fee4e2;--mute-bg:#eef0f3;--accent:#2457d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--ink:#e8ebf0;--mute:#98a2b3;--line:#2a313c;--ok:#47cd89;--ok-bg:#0b3b27;--bad:#f97066;--bad-bg:#4a1713;--mute-bg:#232933;--accent:#7aa2ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:32px 0 12px}h3{font-size:16px;margin:0 0 8px}
+.sub{color:var(--mute);font-size:12px}.meta{color:var(--mute);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card .num{font-size:34px;font-weight:700;line-height:1.1}.card .lbl{color:var(--mute);font-size:13px}
+.ok-text{color:var(--ok)}.bad-text{color:var(--bad)}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.bad{background:var(--bad-bg);color:var(--bad)}.chip.mute{background:var(--mute-bg);color:var(--mute)}
+.banner{padding:6px 14px;border-radius:999px;font-weight:700}
+.banner.ok{background:var(--ok-bg);color:var(--ok)}.banner.bad{background:var(--bad-bg);color:var(--bad)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);background:var(--card);position:sticky;top:0}
+tr:last-child td{border-bottom:0}td.name{min-width:220px;font-weight:600}
+td.stage{text-align:center;min-width:92px}td.stage.failed{background:var(--bad-bg)}
+tfoot td{background:var(--mute-bg);font-size:13px;text-align:center}tfoot td:first-child{text-align:left;font-weight:600}
+article.fail{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+article p{margin:4px 0}pre{white-space:pre-wrap;word-break:break-word;background:var(--mute-bg);padding:12px;border-radius:8px;font-size:12px;max-height:320px;overflow:auto}
+a{color:var(--accent)}details summary{cursor:pointer;color:var(--mute);margin-top:6px}
+</style></head><body><main>
+<header>
+  <div><h1>PAKYARD Test Dashboard</h1>
+  <div class="meta">${esc(this.startedAt.toLocaleString())} · ${esc(site)} · run time ${dur(runMs)}</div></div>
+  <div><span class="banner ${overallOk ? 'ok' : 'bad'}">${overallOk ? 'ALL PASSED' : 'FAILURES FOUND'}</span></div>
+</header>
+
+<section class="cards">
+  <div class="card"><div class="num">${total}</div><div class="lbl">Total tests</div></div>
+  <div class="card"><div class="num ok-text">${passed}</div><div class="lbl">Passed</div></div>
+  <div class="card"><div class="num bad-text">${failed}</div><div class="lbl">Failed</div></div>
+  <div class="card"><div class="num">${skipped}</div><div class="lbl">Skipped</div></div>
+  <div class="card"><div class="num">${total ? Math.round((passed / total) * 100) : 0}%</div><div class="lbl">Pass rate</div></div>
+</section>
+
+<h2>Inbound flow, stage by stage</h2>
+${
+    flows.length
+        ? `<div class="scroll"><table>
+<thead><tr><th>Test</th><th>Result</th>${stageHeader}</tr></thead>
+<tbody>${flowRows}</tbody>
+<tfoot><tr><td>Stage totals</td><td></td>${stageTotals}</tr></tfoot>
+</table></div>`
+        : '<p class="meta">The inbound flow was not part of this run.</p>'
+}
+
+${failures.length ? `<h2>What went wrong</h2>${failures.map(detail).join('')}` : ''}
+
+${
+    others.length || setup
+        ? `<h2>Other tests</h2><details ${others.some((o) => o.status === 'failed') ? 'open' : ''}><summary>${others.length + (setup ? 1 : 0)} tests (sign-in, page checks, login screen)</summary>
+<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Test</th><th>Result</th><th>Time</th></tr></thead><tbody>
+${setup ? `<tr><td class="name">${esc(setup.title)}<div class="sub">setup</div></td><td>${chip(setup.status)}</td><td>${dur(setup.durationMs)}</td></tr>` : ''}
+${otherRows}</tbody></table></div></details>`
+        : ''
+}
+
+<h2>Recent runs</h2>
+<div class="scroll"><table><thead><tr><th>When</th><th>Total</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Time</th></tr></thead><tbody>${historyRows}</tbody></table></div>
+
+<p class="meta" style="margin-top:24px">Full technical report: run <code>npm run report</code> (Playwright report with traces and videos).</p>
+</main></body></html>`;
+
+        fs.mkdirSync(this.outDir, { recursive: true });
+        fs.writeFileSync(historyFile, JSON.stringify(history, null, 2));
+        fs.writeFileSync(path.join(this.outDir, 'index.html'), html);
+        console.log(`\n📊 Dashboard: ${path.join(this.outDir, 'index.html')}`);
+    }
+}
+
+export default DashboardReporter;

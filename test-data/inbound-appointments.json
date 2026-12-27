@@ -5,12 +5,13 @@
         "customer": "TES",
         "orderType": "FTL",
         "contact": "QA Automation",
-        "phone": "2025550123",
+        "phone": "13322549345",
         "email": "qa.automation@example.com",
         "comments": "Created by automated Playwright test",
 
         "carrier": "Averitt Express",
         "driverName": "QA Driver",
+        "driverCell": "13322549345",
         "trailerType": "Dry Van",
         "checkInComment": "On Time",
 

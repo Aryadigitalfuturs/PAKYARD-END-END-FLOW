@@ -1,0 +1,24 @@
+[
+    {
+        "run": true,
+        "shipmentId": "SAM-ALN0056225",
+        "customer": "",
+        "orderType": "FTL",
+        "contact": "QA Automation",
+        "phone": "13322549345",
+        "email": "qa.automation@example.com",
+        "comments": "Created by automated Playwright test",
+
+        "carrier": "Averitt Express",
+        "driverName": "QA Driver",
+        "driverCell": "13322549345",
+        "trailerType": "Dry Van",
+        "checkInComment": "On Time",
+
+        "inspectorName": "QA Inspector",
+        "loaderName": "QA Loader",
+        "lineCount": "1",
+        "palletQuantity": "1",
+        "checkoutRemarks": "Checked out by automated Playwright test"
+    }
+]

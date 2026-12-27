@@ -24,15 +24,22 @@ setup('log in as DrinkPak user', async ({ browser, baseURL }) => {
     setup.setTimeout(6 * 60_000); // leave time to sign in to Microsoft by hand the first time
     const facility = process.env.DRINKPAK_FACILITY || undefined;
 
+    /** Opens PAKYARD with the saved login in a throw-away window and says whether PAKYARD accepts it. */
+    const savedLoginWorks = async () => {
+        const context = await browser.newContext({ storageState: SESSION_FILE, baseURL });
+        try {
+            const check = await context.newPage();
+            await check.goto('/home');
+            await check.waitForLoadState('networkidle').catch(() => {});
+            return !new URL(check.url()).pathname.startsWith('/login');
+        } finally {
+            await context.close();
+        }
+    };
+
     // 1. Try the saved login first
     if (fs.existsSync(SESSION_FILE)) {
-        const context = await browser.newContext({ storageState: SESSION_FILE, baseURL });
-        const check = await context.newPage();
-        await check.goto('/home');
-        await check.waitForLoadState('networkidle').catch(() => {});
-        const stillLoggedIn = !new URL(check.url()).pathname.startsWith('/login');
-        await context.close();
-        if (stillLoggedIn) {
+        if (await savedLoginWorks()) {
             console.log('✅ Reusing your saved login.');
             return;
         }
@@ -54,12 +61,20 @@ setup('log in as DrinkPak user', async ({ browser, baseURL }) => {
         const context = await chromium.launchPersistentContext(MICROSOFT_PROFILE_DIR, {
             headless: false,
             baseURL,
-            viewport: { width: 1280, height: 860 },
+            viewport: { width: 1200, height: 740 }, // fits a laptop screen with its toolbar
         });
         try {
             const page = context.pages()[0] ?? (await context.newPage());
-            await loginWithMicrosoft(page, facility);
-            await context.storageState({ path: SESSION_FILE });
+            for (let attempt = 1; attempt <= 2; attempt++) {
+                await loginWithMicrosoft(page, facility);
+                await context.storageState({ path: SESSION_FILE });
+                // PAKYARD sometimes throws a login away on its side while this window still thinks it is logged in.
+                // Test the saved login now, so the tests don't have to sign in again in the middle of a run.
+                if (await savedLoginWorks()) break;
+                if (attempt === 2) throw new Error('PAKYARD does not accept the new login. Close other PAKYARD windows using this account and run again.');
+                console.log('⚠️ PAKYARD did not accept that login — clearing it and signing in once more (no Microsoft password needed).');
+                await context.clearCookies({ domain: new URL(baseURL ?? 'https://dev.pakyard.drinkpak.com').hostname });
+            }
         } finally {
             await context.close().catch(() => {});
         }

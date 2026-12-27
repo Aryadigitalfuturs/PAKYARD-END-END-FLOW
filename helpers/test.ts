@@ -7,7 +7,22 @@ import { addFriendlyFailure } from './friendly-errors';
  * were already seen, so those pop-ups never cover the page during a test.
  */
 export const test = base.extend({
-    page: async ({ page }, use) => {
+    page: async ({ page, headless }, use) => {
+        // Visible runs: force the browser window to the top-left of the screen at a size that fits a laptop,
+        // whatever position Chrome picked itself (it can open half off the right edge)
+        if (!headless) {
+            try {
+                const viewport = page.viewportSize() ?? { width: 1280, height: 700 };
+                const cdp = await page.context().newCDPSession(page);
+                const { windowId } = await cdp.send('Browser.getWindowForTarget');
+                await cdp.send('Browser.setWindowBounds', {
+                    windowId,
+                    bounds: { left: 0, top: 0, width: viewport.width + 2, height: viewport.height + 90, windowState: 'normal' },
+                });
+            } catch {
+                // not Chrome / not supported — the window just stays where it opened
+            }
+        }
         await page.addInitScript(() => {
             try {
                 localStorage.setItem('pakpal-whats-new-v1', '1');

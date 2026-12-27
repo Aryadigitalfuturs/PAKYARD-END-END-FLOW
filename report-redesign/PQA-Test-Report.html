@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>PAKQuality Automation Test Report</title>
+<script>try{var t=localStorage.getItem('pqa-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#f4f6f9;--surface:#fff;--surface2:#eef2f6;--line:#dce2e9;--ink:#131c28;--muted:#586475;--accent:#1f62ac;--accent-ink:#fff;--good:#14a84a;--good-ink:#0b6b27;--good-bg:#e5f6ec;--bad:#d93a3b;--bad-ink:#b02425;--bad-bg:#fdecec;--note:#eaf2fb;--code:#f2f5f8;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.06);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1218;--surface:#161c24;--surface2:#1e2630;--line:#2b3541;--ink:#e8edf2;--muted:#9eabba;--accent:#7db4f0;--accent-ink:#0d1218;--good:#3ec16a;--good-ink:#6fdb92;--good-bg:#10301d;--bad:#ef5a5b;--bad-ink:#ff9c9c;--bad-bg:#3a1b1e;--note:#182739;--code:#0f151b;--shadow:none;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1218;--surface:#161c24;--surface2:#1e2630;--line:#2b3541;--ink:#e8edf2;--muted:#9eabba;--accent:#7db4f0;--accent-ink:#0d1218;--good:#3ec16a;--good-ink:#6fdb92;--good-bg:#10301d;--bad:#ef5a5b;--bad-ink:#ff9c9c;--bad-bg:#3a1b1e;--note:#182739;--code:#0f151b;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-underline-offset:2px}
+code,pre{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace}
+code{font-size:.9em;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h2{font-size:22px;margin:0 0 6px}h3{margin:0}h4{margin:18px 0 6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+p{margin:0 0 8px}.lead,.note,.empty{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+
+/* header */
+.top{background:#0a2a52;color:#fff;padding:18px max(20px,calc((100% - 1320px)/2));display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:22px;line-height:1.25}
+.top p{margin:2px 0 0;color:#c4d4e8;font-size:13px}
+.tools{display:flex;gap:8px;align-items:center}
+.themes{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:8px;overflow:hidden}
+.themes button,.tools>button{background:transparent;color:#fff;border:0;font:inherit;font-size:13px;padding:6px 11px;cursor:pointer}
+.themes button+button{border-left:1px solid rgba(255,255,255,.35)}
+.themes button[aria-pressed=true]{background:#fff;color:#0a2a52;font-weight:600}
+.tools>button{border:1px solid rgba(255,255,255,.35);border-radius:8px}
+.themes button:hover:not([aria-pressed=true]),.tools>button:hover{background:rgba(255,255,255,.14)}
+
+/* layout */
+.shell{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:20px 20px 64px}
+.side{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 32px);overflow:auto}
+.side a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+.side a:hover{background:var(--surface2)}
+.side a[aria-current=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.side a[aria-current=true] .pill{background:rgba(255,255,255,.25);color:inherit}
+.side-h{margin:16px 12px 4px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.side .ok{color:var(--good-ink);font-weight:700}
+.js .view:not(.active){display:none}
+.view+.view{margin-top:40px}.js .view+.view{margin-top:0}
+.pill{display:inline-block;min-width:22px;text-align:center;padding:0 7px;border-radius:99px;background:var(--surface2);color:var(--muted);font-size:12px;font-weight:600;line-height:20px}
+.pill.bad{background:var(--bad);color:#fff}
+
+/* overview */
+.hero{display:flex;gap:28px;align-items:center;padding:24px 28px;margin-bottom:16px;border-left:6px solid var(--bad)}
+.hero.all-pass{border-left-color:var(--good)}
+.donut{width:140px;height:140px;flex:none}
+.d-num{font-size:26px;font-weight:700;fill:var(--ink)}.d-lbl{font-size:11px;fill:var(--muted)}
+.hero h3{font-size:24px;line-height:1.25;margin:2px 0 6px}.hero-text p{color:var(--muted);margin-bottom:12px}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:600;margin:0!important}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;padding:8px 16px;border-radius:8px;font-weight:600}
+.btn:hover{filter:brightness(1.08)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow)}
+.tile span{display:block;color:var(--muted);font-size:13px}.tile strong{font-size:28px;font-weight:650;line-height:1.3}
+.tile.good strong{color:var(--good-ink)}.tile.bad strong{color:var(--bad-ink)}
+.h{font-size:17px;margin:28px 0 10px}.h.inl{display:inline;margin:0}
+.list .row{display:flex;gap:14px;align-items:center;padding:12px 18px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.list .row:last-child{border-bottom:0}.list .row:hover{background:var(--surface2)}
+.row .grow{flex:1;min-width:0}.row small{display:block;color:var(--muted);font-size:13px}.row .why{color:var(--bad-ink)}
+.chev{color:var(--muted);font-size:22px}
+.meter{width:min(220px,25%);height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}.meter i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.dur{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{padding:10px 16px;text-align:left;border-bottom:1px solid var(--line)}
+.tbl tbody tr:last-child td{border-bottom:0}.tbl thead th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tbl .n{text-align:right;font-variant-numeric:tabular-nums}.tbl .bc{width:24%;min-width:110px}.badtxt{color:var(--bad-ink);font-weight:700}
+.bar{display:flex;gap:2px;height:8px;min-width:90px;flex:1}.bar i{border-radius:4px}.bar .g{background:var(--good)}.bar .r{background:var(--bad)}
+.tw{margin-top:28px;padding:14px 20px}.tw summary{cursor:pointer}
+.tw dl{margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 28px}
+.tw dl div{padding:8px 0;border-bottom:1px solid var(--line)}dt{color:var(--muted);font-size:12px}dd{margin:0;overflow-wrap:anywhere}
+
+/* badges */
+.badge{display:inline-flex;gap:5px;align-items:center;white-space:nowrap;font-weight:600;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--surface2);color:var(--muted)}
+.badge.passed{background:var(--good-bg);color:var(--good-ink)}.badge.failed{background:var(--bad-bg);color:var(--bad-ink)}
+
+/* scenarios */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 8px;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
+.spacer{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;padding:7px 14px;cursor:pointer}.seg button+button{border-left:1px solid var(--line)}
+.seg b{color:var(--muted);font-weight:600;margin-left:4px}
+.seg [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}.seg [aria-pressed=true] b{color:inherit}
+select,input[type=search]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+input[type=search]{width:260px;max-width:100%}
+.ghost{font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:7px 12px;cursor:pointer}.ghost:hover{background:var(--surface2)}
+.count{font-size:13px;color:var(--muted)}
+.group{margin-top:22px;scroll-margin-top:60px}
+.group>h3{display:flex;align-items:center;gap:14px;font-size:17px;margin-bottom:10px}
+.group>h3 .bar{max-width:200px}.gcount{font-size:13px;color:var(--muted);font-weight:500}
+.sc{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;scroll-margin-top:70px}
+.sc.failed{border-color:var(--bad)}
+.sc>summary{display:flex;gap:14px;align-items:center;padding:11px 16px;cursor:pointer;list-style:none}
+.sc>summary::-webkit-details-marker{display:none}
+.sc>summary::before{content:"▸";color:var(--muted);transition:transform .15s}.sc[open]>summary::before{transform:rotate(90deg)}
+.sc>summary:hover{background:var(--surface2);border-radius:10px}
+.num{color:var(--muted);font-variant-numeric:tabular-nums;min-width:30px}
+.nm{flex:1;min-width:0;font-weight:600}.nm small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.body{border-top:1px solid var(--line);padding:6px 18px 14px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:22px minmax(0,1fr) 110px;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps .ic{font-weight:700;color:var(--muted)}.steps .passed .ic{color:var(--good-ink)}.steps .failed .ic{color:var(--bad-ink)}
+.steps .skipped{color:var(--muted)}
+.steps .failed{background:var(--bad-bg);border-radius:8px;padding:7px 8px;margin:2px -8px;border-bottom:0}
+.steps .t{text-align:right;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.steps .t i{display:block;height:3px;margin-top:3px;margin-left:auto;background:var(--accent);border-radius:2px;opacity:.55}
+.steps .slow .t i{opacity:1}
+.step-err{margin:4px 0 0;color:var(--bad-ink);overflow-wrap:anywhere}
+.data{border-collapse:collapse;margin:8px 0 2px;font-size:13px}.data th,.data td{border:1px solid var(--line);padding:4px 10px;text-align:left}.data th{background:var(--surface2)}
+.more{margin:10px 0 0}
+
+/* failures */
+.jump{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px 14px 40px;margin:12px 0 24px}.jump li{padding:3px 0}.jump span{color:var(--muted);font-size:13px}
+.fail{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:12px;padding:20px 24px;margin-bottom:22px;scroll-margin-top:16px;box-shadow:var(--shadow)}
+.fail header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.fail h3{font-size:18px;display:flex;gap:10px;align-items:baseline}
+.idx{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--bad);color:#fff;font-size:13px;flex:none}
+.path{color:var(--muted);font-size:13px;margin:4px 0 0 36px}
+.cause{background:var(--note);border-radius:10px;padding:12px 16px;margin-top:14px}.cause h4{margin:0 0 4px}.cause h4 span{text-transform:none;letter-spacing:0;font-weight:400}.cause p{margin:0}
+.evidence{background:var(--bad-bg);border-radius:10px;padding:10px 16px;margin-top:10px}.evidence h4{margin:0 0 4px;color:var(--bad-ink)}.evidence ul{margin:0;padding-left:20px}
+.fstep{margin:0}
+.blockhead{display:flex;justify-content:space-between;align-items:end}
+.copy{font:inherit;font-size:12px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:3px 10px;cursor:pointer}.copy:hover{background:var(--surface2)}
+pre{margin:6px 0 8px;padding:12px 14px;background:var(--code);border:1px solid var(--line);border-radius:8px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}
+.stack summary{cursor:pointer;color:var(--accent)}
+.url{margin:0}
+
+/* responsive */
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;gap:12px;padding:12px 14px 48px}
+  .side{position:sticky;top:0;z-index:5;flex-direction:row;overflow-x:auto;background:var(--bg);padding:6px 0;max-height:none;border-bottom:1px solid var(--line)}
+  .side a{flex:none}.side-h{display:none}.side .sec{display:none}
+  .hero{flex-direction:column;text-align:center;padding:20px}
+  .toolbar{position:static}
+  .steps li{grid-template-columns:22px minmax(0,1fr) 70px}
+  .fail{padding:16px}.fail header{flex-direction:column}.path{margin-left:0}
+}
+@media print{
+  .top .tools,.side,.toolbar,.more,.copy{display:none!important}
+  .view{display:block!important;break-before:page}.view:first-of-type{break-before:auto}
+  body{background:#fff}.top{background:#fff;color:#000;border-bottom:2px solid #000}.top p{color:#333}
+  .shell{display:block}pre{max-height:none}.fail,.sc,.tile{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sc>summary::before{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>PAKQuality Automation Test Report</h1><p>Run started 17 December 2026, 15:41 · 67 scenarios · 10m 41s</p></div>
+  <div class="tools">
+    <div class="themes" role="group" aria-label="Colour theme">
+      <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+    </div>
+    <button type="button" id="print">Print / PDF</button>
+  </div>
+</header>
+<div class="shell">
+
+<nav class="side" aria-label="Report sections">
+  <a href="#overview" data-view="overview">Overview</a>
+  <a href="#failures" data-view="failures">Failed cases <span class="pill bad">3</span></a>
+  <a href="#scenarios" data-view="scenarios">All scenarios <span class="pill">67</span></a>
+  <p class="side-h">Sections</p>
+  <a href="#s-change-recording" data-section="Change Recording" class="sec">Change Recording <span class="pill bad">1</span></a><a href="#s-core-configuration" data-section="Core Configuration" class="sec">Core Configuration <span class="ok" aria-label="all passed">✓</span></a><a href="#s-dashboard" data-section="Dashboard" class="sec">Dashboard <span class="pill bad">1</span></a><a href="#s-document-control" data-section="Document Control" class="sec">Document Control <span class="ok" aria-label="all passed">✓</span></a><a href="#s-execution-configuration" data-section="Execution Configuration" class="sec">Execution Configuration <span class="pill bad">1</span></a><a href="#s-execution-dashboard" data-section="Execution Dashboard" class="sec">Execution Dashboard <span class="ok" aria-label="all passed">✓</span></a><a href="#s-requests" data-section="Requests" class="sec">Requests <span class="ok" aria-label="all passed">✓</span></a><a href="#s-sample" data-section="Sample" class="sec">Sample <span class="ok" aria-label="all passed">✓</span></a><a href="#s-user-role-management" data-section="User Role Management" class="sec">User Role Management <span class="ok" aria-label="all passed">✓</span></a>
+</nav>
+<main>
+
+<section class="view" id="overview" aria-labelledby="h-overview">
+  <h2 id="h-overview" class="sr">Overview</h2>
+  <div class="hero card has-fail">
+    <svg class="donut" viewBox="0 0 140 140" role="img" aria-label="64 of 67 scenarios passed, 95.5%">
+    <circle cx="70" cy="70" r="54" fill="none" stroke="var(--bad)" stroke-width="14"/>
+    <circle cx="70" cy="70" r="54" fill="none" stroke="var(--good)" stroke-width="14" stroke-dasharray="324.10 15.19" transform="rotate(-90 70 70)"/>
+    <text x="70" y="68" text-anchor="middle" class="d-num">95.5%</text>
+    <text x="70" y="88" text-anchor="middle" class="d-lbl">pass rate</text>
+  </svg>
+    <div class="hero-text">
+      <p class="eyebrow">Run summary</p>
+      <h3>3 of 67 scenarios failed</h3>
+      <p>64 passed · 3 failed · 0 skipped · run time 10m 41s · started 17 December 2026, 15:41</p>
+      <a class="btn" href="#failures">Review failed cases</a>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><span>Total scenarios</span><strong>67</strong></div>
+    <div class="tile good"><span>Passed</span><strong>64</strong></div>
+    <div class="tile bad"><span>Failed</span><strong>3</strong></div>
+    <div class="tile"><span>Run time</span><strong>10m 41s</strong></div>
+    <div class="tile"><span>Average per scenario</span><strong>33.0s</strong></div>
+  </div>
+
+  <h3 class="h">Needs attention</h3>
+  <div class="card list"><a class="row" href="#fail-2"><span class="badge failed"><span aria-hidden="true">✕</span><span class="sr">Failed</span></span>
+      <span class="grow"><b>Search change recording by keyword</b><small>Change Recording › Change Recording</small><small class="why">The page took too long to load</small></span><span class="chev" aria-hidden="true">›</span></a><a class="row" href="#fail-20"><span class="badge failed"><span aria-hidden="true">✕</span><span class="sr">Failed</span></span>
+      <span class="grow"><b>Create Spec Change Request when the third test fails</b><small>Dashboard › Alerts</small><small class="why">An expected item was not on the page — 404 GET /api/sap/syrups/HBC-3647 → No SAP syrup found for &quot;HBC-3647&quot;</small></span><span class="chev" aria-hidden="true">›</span></a><a class="row" href="#fail-32"><span class="badge failed"><span aria-hidden="true">✕</span><span class="sr">Failed</span></span>
+      <span class="grow"><b>Create a new CIP protocol with multiple sections and test attributes</b><small>Execution Configuration › CIP Protocol Creation</small><small class="why">The application showed a different result than expected — &quot;Save Protocol&quot; button was still disabled and showing a loading spinner after 5s</small></span><span class="chev" aria-hidden="true">›</span></a></div>
+
+  <h3 class="h">Results by section</h3>
+  <div class="card scroll"><table class="tbl">
+    <thead><tr><th>Section</th><th class="n">Total</th><th class="n">Passed</th><th class="n">Failed</th><th class="n">Pass rate</th><th class="bc"><span class="sr">Share passed</span></th></tr></thead>
+    <tbody><tr><td><a href="#s-change-recording">Change Recording</a></td><td class="n">6</td><td class="n">5</td><td class="n badtxt">1</td><td class="n">83.3%</td><td class="bc"><span class="bar" role="img" aria-label="5 passed, 1 failed"><i class="g" style="flex:5"></i><i class="r" style="flex:1"></i></span></td></tr><tr><td><a href="#s-core-configuration">Core Configuration</a></td><td class="n">12</td><td class="n">12</td><td class="n ">0</td><td class="n">100%</td><td class="bc"><span class="bar" role="img" aria-label="12 passed, 0 failed"><i class="g" style="flex:12"></i></span></td></tr><tr><td><a href="#s-dashboard">Dashboard</a></td><td class="n">7</td><td class="n">6</td><td class="n badtxt">1</td><td class="n">85.7%</td><td class="bc"><span class="bar" role="img" aria-label="6 passed, 1 failed"><i class="g" style="flex:6"></i><i class="r" style="flex:1"></i></span></td></tr><tr><td><a href="#s-document-control">Document Control</a></td><td class="n">3</td><td class="n">3</td><td class="n ">0</td><td class="n">100%</td><td class="bc"><span class="bar" role="img" aria-label="3 passed, 0 failed"><i class="g" style="flex:3"></i></span></td></tr><tr><td><a href="#s-execution-configuration">Execution Configuration</a></td><td class="n">25</td><td class="n">24</td><td class="n badtxt">1</td><td class="n">96%</td><td class="bc"><span class="bar" role="img" aria-label="24 passed, 1 failed"><i class="g" style="flex:24"></i><i class="r" style="flex:1"></i></span></td></tr><tr><td><a href="#s-execution-dashboard">Execution Dashboard</a></td><td class="n">1</td><td class="n">1</td><td class="n ">0</td><td class="n">100%</td><td class="bc"><span class="bar" role="img" aria-label="1 passed, 0 failed"><i class="g" style="flex:1"></i></span></td></tr><tr><td><a href="#s-requests">Requests</a></td><td class="n">9</td><td class="n">9</td><td class="n ">0</td><td class="n">100%</td><td class="bc"><span class="bar" role="img" aria-label="9 passed, 0 failed"><i class="g" style="flex:9"></i></span></td></tr><tr><td><a href="#s-sample">Sample</a></td><td class="n">1</td><td class="n">1</td><td class="n ">0</td><td class="n">100%</td><td class="bc"><span class="bar" role="img" aria-label="1 passed, 0 failed"><i class="g" style="flex:1"></i></span></td></tr><tr><td><a href="#s-user-role-management">User Role Management</a></td><td class="n">3</td><td class="n">3</td><td class="n ">0</td><td class="n">100%</td><td class="bc"><span class="bar" role="img" aria-label="3 passed, 0 failed"><i class="g" style="flex:3"></i></span></td></tr></tbody>
+  </table></div>
+
+  <h3 class="h">Slowest scenarios</h3>
+  <div class="card list"><a class="row" href="#scenario-35"><span class="grow"><b>Create a new protocol with multiple test attributes</b><small>Execution Configuration</small></span>
+    <span class="meter" aria-hidden="true"><i style="width:100%"></i></span><span class="dur">2m 48s</span></a><a class="row" href="#scenario-32"><span class="grow"><b>Create a new CIP protocol with multiple sections and test attributes</b><small>Execution Configuration</small></span>
+    <span class="meter" aria-hidden="true"><i style="width:88.69047619047619%"></i></span><span class="dur">2m 29s</span></a><a class="row" href="#scenario-46"><span class="grow"><b>A test protocol&#39;s status is shown as Enabled</b><small>Execution Configuration</small></span>
+    <span class="meter" aria-hidden="true"><i style="width:88.69047619047619%"></i></span><span class="dur">2m 29s</span></a><a class="row" href="#scenario-29"><span class="grow"><b>Create a new Bulk Offload protocol with multiple sections and test attributes</b><small>Execution Configuration</small></span>
+    <span class="meter" aria-hidden="true"><i style="width:64.88095238095238%"></i></span><span class="dur">1m 49s</span></a><a class="row" href="#scenario-51"><span class="grow"><b>Create a new Water Quality protocol with multiple test attributes</b><small>Execution Configuration</small></span>
+    <span class="meter" aria-hidden="true"><i style="width:47.61904761904761%"></i></span><span class="dur">1m 20s</span></a></div>
+
+  <details class="card tw" open><summary><h3 class="h inl">Testware details</h3></summary>
+    <dl><div><dt>Application URL</dt><dd>https://dev.pakquality.drinkpak.com/</dd></div><div><dt>Automation tool</dt><dd>Playwright 1.62.1</dd></div><div><dt>Test framework</dt><dd>Cucumber.js 13.2.1 (Gherkin)</dd></div><div><dt>Language</dt><dd>JavaScript, Node.js v22.18.0</dd></div><div><dt>Tested browser</dt><dd>Chromium 151.0.7922.34</dd></div><div><dt>Browser mode</dt><dd>Headless, 1280 × 720</dd></div><div><dt>Execution</dt><dd>Parallel, 4 workers</dd></div><div><dt>Operating system</dt><dd>Windows 11 Pro (10.0.26300)</dd></div><div><dt>Design pattern</dt><dd>Page Object Model and Component Object Model</dd></div><div><dt>Login</dt><dd>Saved Microsoft SSO session</dd></div><div><dt>Evidence on failure</dt><dd>Screenshot, logs, Playwright trace</dd></div><div><dt>Other reports</dt><dd>Allure 2.46.1</dd></div></dl>
+  </details>
+</section>
+
+<section class="view" id="failures" aria-labelledby="h-fail">
+  <h2 id="h-fail">Failed cases <span class="pill bad">3</span></h2>
+  <p class="lead">3 scenarios failed. Possible causes are suggested automatically from the error and logs, so please confirm them before acting.</p>
+  <ol class="jump"><li><a href="#fail-2">Search change recording by keyword</a> <span>Change Recording</span></li><li><a href="#fail-20">Create Spec Change Request when the third test fails</a> <span>Dashboard</span></li><li><a href="#fail-32">Create a new CIP protocol with multiple sections and test attributes</a> <span>Execution Configuration</span></li></ol>
+  <article class="fail" id="fail-2">
+    <header>
+      <div><h3><span class="idx">1</span>Search change recording by keyword</h3>
+      <p class="path">Change Recording › Change Recording · <code>tests/features/change_recording.feature</code> · ran 45.9s</p></div>
+      <span class="badge failed"><span aria-hidden="true">✕</span>Failed</span>
+    </header>
+    <div class="cause"><h4>Possible cause <span>suggested automatically · please confirm before acting</span></h4>
+      <p><strong>The page took too long to load</strong></p><p>The server may be slow or unavailable.</p></div>
+    
+    <h4>Failed step</h4>
+    <p class="fstep"><b>Given</b> the user is already logged in</p>
+    <div class="blockhead"><h4>Error message</h4><button type="button" class="copy" data-copy="page.goto: Timeout 45000ms exceeded.
+Call log:
+  - navigating to &quot;https://dev.pakquality.drinkpak.com/&quot;, waiting until &quot;domcontentloaded&quot;">Copy</button></div>
+    <pre>page.goto: Timeout 45000ms exceeded.
+Call log:
+  - navigating to &quot;https://dev.pakquality.drinkpak.com/&quot;, waiting until &quot;domcontentloaded&quot;</pre>
+    <details class="stack"><summary>Stack trace</summary><pre>    at CustomWorld.&lt;anonymous&gt; (C:\Users\Admin\Desktop\PAKQuality-Automation\tests\steps\dashboard\campaign_execution.steps.js:12:19)</pre></details>
+    <h4>Screenshot</h4>
+    <p class="note">No screenshot in this sample. The real run embeds one here, and clicking it opens it full size.</p>
+    <h4>Where it happened</h4>
+    <p class="url"><code>https://dev.pakquality.drinkpak.com/</code></p>
+    <div class="blockhead"><h4>Playwright trace</h4><button type="button" class="copy" data-copy="npx playwright show-trace &quot;test-results\traces\fe5a93a3-48a1-4c64-bd05-45aaddb9b70e-1797502722016-5128.zip&quot;">Copy command</button></div>
+    <pre>npx playwright show-trace &quot;test-results\traces\fe5a93a3-48a1-4c64-bd05-45aaddb9b70e-1797502722016-5128.zip&quot;</pre>
+    <p class="more"><a href="#scenario-2">View all steps →</a></p>
+  </article><article class="fail" id="fail-20">
+    <header>
+      <div><h3><span class="idx">2</span>Create Spec Change Request when the third test fails</h3>
+      <p class="path">Dashboard › Alerts · <code>tests/features/dashboard/alerts.feature</code> · ran 1m 15s</p></div>
+      <span class="badge failed"><span aria-hidden="true">✕</span>Failed</span>
+    </header>
+    <div class="cause"><h4>Possible cause <span>suggested automatically · please confirm before acting</span></h4>
+      <p><strong>An expected item was not on the page</strong></p><p>The data may be missing, the page may have changed, or it loaded too slowly. Compare with the screenshot.</p></div>
+    <div class="evidence"><h4>Key evidence</h4><ul><li>404 GET /api/sap/syrups/HBC-3647 → No SAP syrup found for &quot;HBC-3647&quot;</li><li>Browser console: Failed to load resource (404)</li></ul></div>
+    <h4>Failed step</h4>
+    <p class="fstep"><b>Given</b> the first two test executions for the filler have failed</p>
+    <div class="blockhead"><h4>Error message</h4><button type="button" class="copy" data-copy="page.waitForResponse: Timeout 30000ms exceeded while waiting for event &quot;response&quot;">Copy</button></div>
+    <pre>page.waitForResponse: Timeout 30000ms exceeded while waiting for event &quot;response&quot;</pre>
+    <details class="stack"><summary>Stack trace</summary><pre>    at LiquidAnalysisPage.saveResultReading (C:\Users\Admin\Desktop\PAKQuality-Automation\tests\pages\dashboard\CampaignExecutionPage.js:476:33)
+    at LiquidAnalysisPage.addResultReading (C:\Users\Admin\Desktop\PAKQuality-Automation\tests\pages\dashboard\CampaignExecutionPage.js:531:16)
+    at async CustomWorld.&lt;anonymous&gt; (C:\Users\Admin\Desktop\PAKQuality-Automation\tests\steps\dashboard\alerts.steps.js:93:3)</pre></details>
+    <h4>Screenshot</h4>
+    <p class="note">No screenshot in this sample. The real run embeds one here, and clicking it opens it full size.</p>
+    <h4>Where it happened</h4>
+    <p class="url"><code>https://dev.pakquality.drinkpak.com/configuration/protocol/execution?instanceId=%221501%22&amp;status=&amp;formula_id=&amp;batchId=&amp;protocolId=&amp;sections=&amp;valueType=&amp;facilityId=</code></p>
+    <div class="blockhead"><h4>Playwright trace</h4><button type="button" class="copy" data-copy="npx playwright show-trace &quot;test-results\traces\9215d0a3-de05-4274-8d08-a4a4fb64d1e0-1797502421461-12384.zip&quot;">Copy command</button></div>
+    <pre>npx playwright show-trace &quot;test-results\traces\9215d0a3-de05-4274-8d08-a4a4fb64d1e0-1797502421461-12384.zip&quot;</pre>
+    <p class="more"><a href="#scenario-20">View all steps →</a></p>
+  </article><article class="fail" id="fail-32">
+    <header>
+      <div><h3><span class="idx">3</span>Create a new CIP protocol with multiple sections and test attributes</h3>
+      <p class="path">Execution Configuration › CIP Protocol Creation · <code>tests/features/execution_configuration/cip_protocol_creation.feature</code> · ran 2m 29s</p></div>
+      <span class="badge failed"><span aria-hidden="true">✕</span>Failed</span>
+    </header>
+    <div class="cause"><h4>Possible cause <span>suggested automatically · please confirm before acting</span></h4>
+      <p><strong>The application showed a different result than expected</strong></p><p>Expected not visible, but got visible.</p></div>
+    <div class="evidence"><h4>Key evidence</h4><ul><li>&quot;Save Protocol&quot; button was still disabled and showing a loading spinner after 5s</li></ul></div>
+    <h4>Failed step</h4>
+    <p class="fstep"><b>Then</b> the CIP protocol should be created successfully</p>
+    <div class="blockhead"><h4>Error message</h4><button type="button" class="copy" data-copy="Error: expect(locator).not.toBeVisible() failed
+
+Locator:  getByRole(&#39;button&#39;, { name: &#39;Save Protocol&#39; })
+Expected: not visible
+Received: visible
+Timeout:  5000ms
+
+Call log:
+  - Expect &quot;to.be.visible&quot; with timeout 5000ms
+  - waiting for getByRole(&#39;button&#39;, { name: &#39;Save Protocol&#39; })
+    12 × locator resolved to &lt;button disabled type=&quot;submit&quot; class=&quot;ant-btn … ant-btn-loading px-4&quot;&gt;…&lt;/button&gt;
+       - unexpected value &quot;visible&quot;">Copy</button></div>
+    <pre>Error: expect(locator).not.toBeVisible() failed
+
+Locator:  getByRole(&#39;button&#39;, { name: &#39;Save Protocol&#39; })
+Expected: not visible
+Received: visible
+Timeout:  5000ms
+
+Call log:
+  - Expect &quot;to.be.visible&quot; with timeout 5000ms
+  - waiting for getByRole(&#39;button&#39;, { name: &#39;Save Protocol&#39; })
+    12 × locator resolved to &lt;button disabled type=&quot;submit&quot; class=&quot;ant-btn … ant-btn-loading px-4&quot;&gt;…&lt;/button&gt;
+       - unexpected value &quot;visible&quot;</pre>
+    <details class="stack"><summary>Stack trace</summary><pre>    at captureRawStack (…\node_modules\playwright-core\lib\coreBundle.js:9681:17)
+    at callMatcherAsStep (…\node_modules\playwright\lib\matchers\expect.js:13310:57)
+    at Object.toBeVisible (…\node_modules\playwright\lib\matchers\expect.js:13300:23)
+    at CustomWorld.&lt;anonymous&gt; (…\tests\steps\execution_configuration\cip_protocol_creation.steps.js:66:79)</pre></details>
+    <h4>Screenshot</h4>
+    <p class="note">No screenshot in this sample. The real run embeds one here, and clicking it opens it full size.</p>
+    <h4>Where it happened</h4>
+    <p class="url"><code>https://dev.pakquality.drinkpak.com/configuration/cip-protocol/new?status=&amp;formula_id=&amp;sections=&amp;batchId=&amp;protocolId=&amp;valueType=&amp;facilityId=</code></p>
+    <div class="blockhead"><h4>Playwright trace</h4><button type="button" class="copy" data-copy="npx playwright show-trace &quot;test-results\traces\beef33a9-3637-4e61-9f44-424780dcb169-1797502421204-5128.zip&quot;">Copy command</button></div>
+    <pre>npx playwright show-trace &quot;test-results\traces\beef33a9-3637-4e61-9f44-424780dcb169-1797502421204-5128.zip&quot;</pre>
+    <p class="more"><a href="#scenario-32">View all steps →</a></p>
+  </article>
+</section>
+
+<section class="view" id="scenarios" aria-labelledby="h-sc">
+  <h2 id="h-sc">All scenarios</h2>
+  <div class="toolbar" role="search">
+    <div class="seg" role="group" aria-label="Filter by status">
+      <button type="button" data-status="" aria-pressed="true">All <b>67</b></button>
+      <button type="button" data-status="passed" aria-pressed="false">Passed <b>64</b></button>
+      <button type="button" data-status="failed" aria-pressed="false">Failed <b>3</b></button>
+    </div>
+    <label class="sr" for="sec">Section</label>
+    <select id="sec"><option value="">All sections</option><option value="Change Recording">Change Recording (6)</option><option value="Core Configuration">Core Configuration (12)</option><option value="Dashboard">Dashboard (7)</option><option value="Document Control">Document Control (3)</option><option value="Execution Configuration">Execution Configuration (25)</option><option value="Execution Dashboard">Execution Dashboard (1)</option><option value="Requests">Requests (9)</option><option value="Sample">Sample (1)</option><option value="User Role Management">User Role Management (3)</option></select>
+    <label class="sr" for="q">Search scenarios</label>
+    <input type="search" id="q" placeholder="Search scenarios…" autocomplete="off">
+    <span class="spacer"></span>
+    <button type="button" class="ghost" id="expand">Expand all</button>
+    <button type="button" class="ghost" id="collapse">Collapse all</button>
+  </div>
+  <p class="count" id="count" aria-live="polite">Showing 67 of 67 scenarios</p>
+  <div class="group" id="s-change-recording" data-section="Change Recording">
+    <h3>Change Recording<span class="gcount">5/6 passed</span><span class="bar" role="img" aria-label="5 passed, 1 failed"><i class="g" style="flex:5"></i><i class="r" style="flex:1"></i></span></h3>
+    <details class="sc passed" id="scenario-1" data-status="passed" data-section="Change Recording" data-text="verify change recording status filter options change recording change recording">
+    <summary><span class="num">#1</span><span class="nm">Verify Change Recording status filter options<small>Change Recording</small></span><span class="dur">10.1s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><ol class="steps"><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Given</b> the user is already logged in</div>
+      <span class="t">4.1s<i style="width:40.59405940594059%"></i></span></li><li class="passed slow"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>When</b> the user navigates to the &quot;Change Recording&quot; page</div>
+      <span class="t">5.2s<i style="width:51.48514851485149%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user opens the change recording status filter</div>
+      <span class="t">0.2s<i style="width:2%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Then</b> the following recording status options should be displayed:<div class="scroll"><table class="data"><thead><tr><th>Status</th></tr></thead><tbody><tr><td>Created</td></tr><tr><td>Updated</td></tr><tr><td>Deleted</td></tr></tbody></table></div></div>
+      <span class="t">0.1s<i style="width:2%"></i></span></li></ol></div>
+  </details><details class="sc failed" id="scenario-2" data-status="failed" data-section="Change Recording" data-text="search change recording by keyword change recording change recording" open>
+    <summary><span class="num">#2</span><span class="nm">Search change recording by keyword<small>Change Recording</small></span><span class="dur">45.9s</span><span class="badge failed"><span aria-hidden="true">✕</span>Failed</span></summary>
+    <div class="body"><ol class="steps"><li class="failed slow"><span class="ic" role="img" aria-label="Failed">✕</span>
+      <div class="st"><b>Given</b> the user is already logged in<p class="step-err">page.goto: Timeout 45000ms exceeded.</p></div>
+      <span class="t">45.2s<i style="width:98.47494553376907%"></i></span></li><li class="skipped"><span class="ic" role="img" aria-label="Skipped">–</span>
+      <div class="st"><b>Given</b> the user is on the &quot;Change Recording&quot; page</div>
+      <span class="t"></span></li><li class="skipped"><span class="ic" role="img" aria-label="Skipped">–</span>
+      <div class="st"><b>When</b> the user searches for &quot;jhnm&quot; in the Change Recording search field</div>
+      <span class="t"></span></li><li class="skipped"><span class="ic" role="img" aria-label="Skipped">–</span>
+      <div class="st"><b>Then</b> the change recording results for &quot;jhnm&quot; should be displayed</div>
+      <span class="t"></span></li></ol><p class="more"><a href="#fail-2">View error, evidence and possible cause →</a></p></div>
+  </details><details class="sc passed" id="scenario-3" data-status="passed" data-section="Change Recording" data-text="filter change recordings by created status change recording change recording">
+    <summary><span class="num">#3</span><span class="nm">Filter change recordings by Created status<small>Change Recording</small></span><span class="dur">10.6s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><ol class="steps"><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Given</b> the user is already logged in</div>
+      <span class="t">3.8s<i style="width:35.84905660377358%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Given</b> the user is on the &quot;Change Recording&quot; page</div>
+      <span class="t">4.3s<i style="width:40.56603773584906%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>When</b> the user opens the change recording status filter</div>
+      <span class="t">0.2s<i style="width:2%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user selects &quot;Created&quot; from the status filter</div>
+      <span class="t">1.6s<i style="width:15.094339622641511%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Then</b> only &quot;Created&quot; change recordings should be displayed</div>
+      <span class="t">0.3s<i style="width:2.8301886792452833%"></i></span></li></ol></div>
+  </details><details class="sc passed" id="scenario-4" data-status="passed" data-section="Change Recording" data-text="filter change recordings by updated status change recording change recording">
+    <summary><span class="num">#4</span><span class="nm">Filter change recordings by Updated status<small>Change Recording</small></span><span class="dur">17.5s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-5" data-status="passed" data-section="Change Recording" data-text="filter change recordings by deleted status change recording change recording">
+    <summary><span class="num">#5</span><span class="nm">Filter change recordings by Deleted status<small>Change Recording</small></span><span class="dur">16.1s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-6" data-status="passed" data-section="Change Recording" data-text="clear the change recording status filter change recording change recording">
+    <summary><span class="num">#6</span><span class="nm">Clear the Change Recording status filter<small>Change Recording</small></span><span class="dur">14.9s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details></div><div class="group" id="s-core-configuration" data-section="Core Configuration">
+    <h3>Core Configuration<span class="gcount">12/12 passed</span><span class="bar" role="img" aria-label="12 passed, 0 failed"><i class="g" style="flex:12"></i></span></h3>
+    <details class="sc passed" id="scenario-7" data-status="passed" data-section="Core Configuration" data-text="create a chem test chem test management core configuration">
+    <summary><span class="num">#7</span><span class="nm">Create a Chem Test<small>Chem Test Management</small></span><span class="dur">29.7s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-8" data-status="passed" data-section="Core Configuration" data-text="edit an existing chem test chem test management core configuration">
+    <summary><span class="num">#8</span><span class="nm">Edit an existing Chem Test<small>Chem Test Management</small></span><span class="dur">25.4s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-9" data-status="passed" data-section="Core Configuration" data-text="delete an existing chem test chem test management core configuration">
+    <summary><span class="num">#9</span><span class="nm">Delete an existing Chem Test<small>Chem Test Management</small></span><span class="dur">24.4s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-10" data-status="passed" data-section="Core Configuration" data-text="create a micro test micro test management core configuration">
+    <summary><span class="num">#10</span><span class="nm">Create a Micro Test<small>Micro Test Management</small></span><span class="dur">29.6s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-11" data-status="passed" data-section="Core Configuration" data-text="edit an existing micro test micro test management core configuration">
+    <summary><span class="num">#11</span><span class="nm">Edit an existing Micro Test<small>Micro Test Management</small></span><span class="dur">33.3s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-12" data-status="passed" data-section="Core Configuration" data-text="delete an existing micro test micro test management core configuration">
+    <summary><span class="num">#12</span><span class="nm">Delete an existing Micro Test<small>Micro Test Management</small></span><span class="dur">16.6s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-13" data-status="passed" data-section="Core Configuration" data-text="add a shift shift management core configuration">
+    <summary><span class="num">#13</span><span class="nm">Add a shift<small>Shift Management</small></span><span class="dur">23.0s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-14" data-status="passed" data-section="Core Configuration" data-text="edit an existing shift shift management core configuration">
+    <summary><span class="num">#14</span><span class="nm">Edit an existing shift<small>Shift Management</small></span><span class="dur">31.6s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-15" data-status="passed" data-section="Core Configuration" data-text="delete an existing shift shift management core configuration">
+    <summary><span class="num">#15</span><span class="nm">Delete an existing shift<small>Shift Management</small></span><span class="dur">22.4s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-16" data-status="passed" data-section="Core Configuration" data-text="create a test attribute test attribute management core configuration">
+    <summary><span class="num">#16</span><span class="nm">Create a test attribute<small>Test Attribute Management</small></span><span class="dur">28.2s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-17" data-status="passed" data-section="Core Configuration" data-text="edit an existing test attribute test attribute management core configuration">
+    <summary><span class="num">#17</span><span class="nm">Edit an existing test attribute<small>Test Attribute Management</small></span><span class="dur">23.2s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-18" data-status="passed" data-section="Core Configuration" data-text="delete an existing test attribute test attribute management core configuration">
+    <summary><span class="num">#18</span><span class="nm">Delete an existing test attribute<small>Test Attribute Management</small></span><span class="dur">17.1s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details></div><div class="group" id="s-dashboard" data-section="Dashboard">
+    <h3>Dashboard<span class="gcount">6/7 passed</span><span class="bar" role="img" aria-label="6 passed, 1 failed"><i class="g" style="flex:6"></i><i class="r" style="flex:1"></i></span></h3>
+    <details class="sc passed" id="scenario-19" data-status="passed" data-section="Dashboard" data-text="show in-app notification when the second test fails alerts dashboard">
+    <summary><span class="num">#19</span><span class="nm">Show in-app notification when the second test fails<small>Alerts</small></span><span class="dur">57.1s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc failed" id="scenario-20" data-status="failed" data-section="Dashboard" data-text="create spec change request when the third test fails alerts dashboard" open>
+    <summary><span class="num">#20</span><span class="nm">Create Spec Change Request when the third test fails<small>Alerts</small></span><span class="dur">1m 15s</span><span class="badge failed"><span aria-hidden="true">✕</span>Failed</span></summary>
+    <div class="body"><ol class="steps"><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Given</b> the user is already logged in</div>
+      <span class="t">4.2s<i style="width:5.6000000000000005%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the dashboard page is loaded</div>
+      <span class="t">1.5s<i style="width:2%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user has created a valid Test Protocol</div>
+      <span class="t">7.6s<i style="width:10.133333333333333%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user has created a campaign using the created Test Protocol</div>
+      <span class="t">15.5s<i style="width:20.666666666666668%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the campaign is ready for execution</div>
+      <span class="t">0.1s<i style="width:2%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user starts executing the campaign</div>
+      <span class="t">5.6s<i style="width:7.466666666666666%"></i></span></li><li class="failed"><span class="ic" role="img" aria-label="Failed">✕</span>
+      <div class="st"><b>Given</b> the first two test executions for the filler have failed<p class="step-err">page.waitForResponse: Timeout 30000ms exceeded while waiting for event &quot;response&quot;</p></div>
+      <span class="t">33.7s<i style="width:44.93333333333334%"></i></span></li><li class="skipped"><span class="ic" role="img" aria-label="Skipped">–</span>
+      <div class="st"><b>When</b> the third test execution for the same filler fails</div>
+      <span class="t"></span></li><li class="skipped"><span class="ic" role="img" aria-label="Skipped">–</span>
+      <div class="st"><b>Then</b> a Spec Change Request should be triggered</div>
+      <span class="t"></span></li><li class="skipped"><span class="ic" role="img" aria-label="Skipped">–</span>
+      <div class="st"><b>And</b> the corresponding filler should remain active until the required action is completed</div>
+      <span class="t"></span></li></ol><p class="more"><a href="#fail-20">View error, evidence and possible cause →</a></p></div>
+  </details><details class="sc passed" id="scenario-21" data-status="passed" data-section="Dashboard" data-text="pause the corresponding filler when the fourth test fails alerts dashboard">
+    <summary><span class="num">#21</span><span class="nm">Pause the corresponding filler when the fourth test fails<small>Alerts</small></span><span class="dur">51.0s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-22" data-status="passed" data-section="Dashboard" data-text="approve a spec change request raised after the third test failure alerts dashboard">
+    <summary><span class="num">#22</span><span class="nm">Approve a Spec Change Request raised after the third test failure<small>Alerts</small></span><span class="dur">1m 7s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-23" data-status="passed" data-section="Dashboard" data-text="dashboard campaign execution dashboard">
+    <summary><span class="num">#23</span><span class="nm">Dashboard<small>Campaign Execution</small></span><span class="dur">8.3s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><ol class="steps"><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Given</b> the user is already logged in</div>
+      <span class="t">4.3s<i style="width:51.80722891566264%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Given</b> the dashboard page is loaded</div>
+      <span class="t">2.4s<i style="width:28.915662650602407%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Then</b> Dashboard title should be displayed</div>
+      <span class="t">1.2s<i style="width:14.457831325301203%"></i></span></li></ol></div>
+  </details><details class="sc passed" id="scenario-24" data-status="passed" data-section="Dashboard" data-text="create a new protocol campaign campaign execution dashboard">
+    <summary><span class="num">#24</span><span class="nm">Create a new protocol campaign<small>Campaign Execution</small></span><span class="dur">30.6s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><ol class="steps"><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Given</b> the user is already logged in</div>
+      <span class="t">3.8s<i style="width:12.41830065359477%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Given</b> the dashboard page is loaded</div>
+      <span class="t">1.5s<i style="width:4.901960784313726%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>When</b> the user starts a new liquid analysis</div>
+      <span class="t">1.6s<i style="width:5.228758169934641%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user searches for formula &quot;HBC-3647&quot; and selects the first result</div>
+      <span class="t">13.2s<i style="width:43.13725490196078%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user fills in the batch details<div class="scroll"><table class="data"><thead><tr><th>field</th><th>value</th></tr></thead><tbody><tr><td>batchId</td><td>A345</td></tr><tr><td>campaignId</td><td>C345</td></tr><tr><td>customer</td><td>Monster</td></tr><tr><td>flavor</td><td>test</td></tr><tr><td>fgItemNumber</td><td>FG Item Number</td></tr><tr><td>format</td><td>Format</td></tr><tr><td>batchTank</td><td>6</td></tr></tbody></table></div></div>
+      <span class="t">4.7s<i style="width:15.359477124183007%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user submits the batch</div>
+      <span class="t">5.3s<i style="width:17.320261437908496%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Then</b> the protocol campaign should be created successfully</div>
+      <span class="t">0.1s<i style="width:2%"></i></span></li></ol></div>
+  </details><details class="sc passed" id="scenario-25" data-status="passed" data-section="Dashboard" data-text="execute tests and complete the campaign campaign execution dashboard">
+    <summary><span class="num">#25</span><span class="nm">Execute tests and complete the campaign<small>Campaign Execution</small></span><span class="dur">1m 17s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details></div><div class="group" id="s-document-control" data-section="Document Control">
+    <h3>Document Control<span class="gcount">3/3 passed</span><span class="bar" role="img" aria-label="3 passed, 0 failed"><i class="g" style="flex:3"></i></span></h3>
+    <details class="sc passed" id="scenario-26" data-status="passed" data-section="Document Control" data-text="approve and download the coa for the campaign created in liquid analysis document control document control">
+    <summary><span class="num">#26</span><span class="nm">Approve and download the COA for the campaign created in Liquid Analysis<small>Document Control</small></span><span class="dur">33.7s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-27" data-status="passed" data-section="Document Control" data-text="customer download for the campaign created in liquid analysis document control document control">
+    <summary><span class="num">#27</span><span class="nm">Customer download for the campaign created in Liquid Analysis<small>Document Control</small></span><span class="dur">23.7s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-28" data-status="passed" data-section="Document Control" data-text="archive and unarchive a document control record document control document control">
+    <summary><span class="num">#28</span><span class="nm">Archive and unarchive a document control record<small>Document Control</small></span><span class="dur">22.2s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details></div><div class="group" id="s-execution-configuration" data-section="Execution Configuration">
+    <h3>Execution Configuration<span class="gcount">24/25 passed</span><span class="bar" role="img" aria-label="24 passed, 1 failed"><i class="g" style="flex:24"></i><i class="r" style="flex:1"></i></span></h3>
+    <details class="sc passed" id="scenario-29" data-status="passed" data-section="Execution Configuration" data-text="create a new bulk offload protocol with multiple sections and test attributes bulk offload protocol creation execution configuration">
+    <summary><span class="num">#29</span><span class="nm">Create a new Bulk Offload protocol with multiple sections and test attributes<small>Bulk Offload Protocol Creation</small></span><span class="dur">1m 49s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-30" data-status="passed" data-section="Execution Configuration" data-text="update the created bulk offload protocol bulk offload protocol creation execution configuration">
+    <summary><span class="num">#30</span><span class="nm">Update the created Bulk Offload protocol<small>Bulk Offload Protocol Creation</small></span><span class="dur">37.2s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-31" data-status="passed" data-section="Execution Configuration" data-text="delete the created bulk offload protocol bulk offload protocol creation execution configuration">
+    <summary><span class="num">#31</span><span class="nm">Delete the created Bulk Offload protocol<small>Bulk Offload Protocol Creation</small></span><span class="dur">20.4s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc failed" id="scenario-32" data-status="failed" data-section="Execution Configuration" data-text="create a new cip protocol with multiple sections and test attributes cip protocol creation execution configuration" open>
+    <summary><span class="num">#32</span><span class="nm">Create a new CIP protocol with multiple sections and test attributes<small>CIP Protocol Creation</small></span><span class="dur">2m 29s</span><span class="badge failed"><span aria-hidden="true">✕</span>Failed</span></summary>
+    <div class="body"><ol class="steps"><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>Given</b> the user is already logged in</div>
+      <span class="t">6.7s<i style="width:4.496644295302014%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>When</b> the user navigates to the CIP Protocol tab</div>
+      <span class="t">7.3s<i style="width:4.899328859060403%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user opens the new CIP protocol form</div>
+      <span class="t">0.3s<i style="width:2%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user enters the CIP protocol name &quot;CIP Test Protocol&quot;</div>
+      <span class="t">1.6s<i style="width:2%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user adds the following sections<div class="scroll"><table class="data"><thead><tr><th>sectionName</th><th>assignedTo</th></tr></thead><tbody><tr><td>Section 1</td><td>Batching Technician</td></tr><tr><td>Section 2</td><td>Quality Team Lead</td></tr></tbody></table></div></div>
+      <span class="t">2.6s<i style="width:2%"></i></span></li><li class="passed slow"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user adds the following test attributes with bounds criteria (12 rows)</div>
+      <span class="t">1m 29s<i style="width:59.73154362416108%"></i></span></li><li class="passed"><span class="ic" role="img" aria-label="Passed">✓</span>
+      <div class="st"><b>And</b> the user saves the CIP protocol</div>
+      <span class="t">1.2s<i style="width:2%"></i></span></li><li class="failed"><span class="ic" role="img" aria-label="Failed">✕</span>
+      <div class="st"><b>Then</b> the CIP protocol should be created successfully<p class="step-err">expect(locator).not.toBeVisible() failed</p></div>
+      <span class="t">7.0s<i style="width:4.697986577181208%"></i></span></li><li class="skipped"><span class="ic" role="img" aria-label="Skipped">–</span>
+      <div class="st"><b>And</b> the created CIP protocol should be displayed in the protocol list</div>
+      <span class="t"></span></li></ol><p class="more"><a href="#fail-32">View error, evidence and possible cause →</a></p></div>
+  </details><details class="sc passed" id="scenario-33" data-status="passed" data-section="Execution Configuration" data-text="update the created cip protocol cip protocol creation execution configuration">
+    <summary><span class="num">#33</span><span class="nm">Update the created CIP protocol<small>CIP Protocol Creation</small></span><span class="dur">32.9s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-34" data-status="passed" data-section="Execution Configuration" data-text="delete the created cip protocol cip protocol creation execution configuration">
+    <summary><span class="num">#34</span><span class="nm">Delete the created CIP protocol<small>CIP Protocol Creation</small></span><span class="dur">21.6s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-35" data-status="passed" data-section="Execution Configuration" data-text="create a new protocol with multiple test attributes liquid analysis protocol creation execution configuration">
+    <summary><span class="num">#35</span><span class="nm">Create a new protocol with multiple test attributes<small>Liquid analysis protocol creation</small></span><span class="dur">2m 48s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-36" data-status="passed" data-section="Execution Configuration" data-text="update the created protocol liquid analysis protocol creation execution configuration">
+    <summary><span class="num">#36</span><span class="nm">Update the created protocol<small>Liquid analysis protocol creation</small></span><span class="dur">46.5s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-37" data-status="passed" data-section="Execution Configuration" data-text="delete the created protocol liquid analysis protocol creation execution configuration">
+    <summary><span class="num">#37</span><span class="nm">Delete the created protocol<small>Liquid analysis protocol creation</small></span><span class="dur">21.0s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-38" data-status="passed" data-section="Execution Configuration" data-text="execution configuration page loads with test protocol tab active by default test protocol management execution configuration">
+    <summary><span class="num">#38</span><span class="nm">Execution Configuration page loads with Test Protocol tab active by default<small>Test Protocol Management</small></span><span class="dur">24.0s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-39" data-status="passed" data-section="Execution Configuration" data-text="test protocol table displays the expected columns test protocol management execution configuration">
+    <summary><span class="num">#39</span><span class="nm">Test Protocol table displays the expected columns<small>Test Protocol Management</small></span><span class="dur">12.7s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-40" data-status="passed" data-section="Execution Configuration" data-text="switch to the cip protocol tab test protocol management execution configuration">
+    <summary><span class="num">#40</span><span class="nm">Switch to the CIP Protocol tab<small>Test Protocol Management</small></span><span class="dur">14.2s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-41" data-status="passed" data-section="Execution Configuration" data-text="switch to the bulk offload protocol tab test protocol management execution configuration">
+    <summary><span class="num">#41</span><span class="nm">Switch to the Bulk Offload Protocol tab<small>Test Protocol Management</small></span><span class="dur">11.7s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-42" data-status="passed" data-section="Execution Configuration" data-text="switch to the water quality protocol tab test protocol management execution configuration">
+    <summary><span class="num">#42</span><span class="nm">Switch to the Water Quality Protocol tab<small>Test Protocol Management</small></span><span class="dur">11.3s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-43" data-status="passed" data-section="Execution Configuration" data-text="search for a test protocol by name test protocol management execution configuration">
+    <summary><span class="num">#43</span><span class="nm">Search for a test protocol by name<small>Test Protocol Management</small></span><span class="dur">12.2s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-44" data-status="passed" data-section="Execution Configuration" data-text="expand the filters panel test protocol management execution configuration">
+    <summary><span class="num">#44</span><span class="nm">Expand the Filters panel<small>Test Protocol Management</small></span><span class="dur">11.1s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-45" data-status="passed" data-section="Execution Configuration" data-text="create a new test protocol test protocol management execution configuration">
+    <summary><span class="num">#45</span><span class="nm">Create a new Test Protocol<small>Test Protocol Management</small></span><span class="dur">11.3s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-46" data-status="passed" data-section="Execution Configuration" data-text="a test protocol&#39;s status is shown as enabled test protocol management execution configuration">
+    <summary><span class="num">#46</span><span class="nm">A test protocol&#39;s status is shown as Enabled<small>Test Protocol Management</small></span><span class="dur">2m 29s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-47" data-status="passed" data-section="Execution Configuration" data-text="edit an existing test protocol test protocol management execution configuration">
+    <summary><span class="num">#47</span><span class="nm">Edit an existing test protocol<small>Test Protocol Management</small></span><span class="dur">14.2s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-48" data-status="passed" data-section="Execution Configuration" data-text="duplicate an existing test protocol test protocol management execution configuration">
+    <summary><span class="num">#48</span><span class="nm">Duplicate an existing test protocol<small>Test Protocol Management</small></span><span class="dur">33.5s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-49" data-status="passed" data-section="Execution Configuration" data-text="view change history for a test protocol test protocol management execution configuration">
+    <summary><span class="num">#49</span><span class="nm">View change history for a test protocol<small>Test Protocol Management</small></span><span class="dur">14.6s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-50" data-status="passed" data-section="Execution Configuration" data-text="delete a test protocol test protocol management execution configuration">
+    <summary><span class="num">#50</span><span class="nm">Delete a test protocol<small>Test Protocol Management</small></span><span class="dur">16.4s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-51" data-status="passed" data-section="Execution Configuration" data-text="create a new water quality protocol with multiple test attributes water quality protocol creation execution configuration">
+    <summary><span class="num">#51</span><span class="nm">Create a new Water Quality protocol with multiple test attributes<small>Water Quality Protocol Creation</small></span><span class="dur">1m 20s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-52" data-status="passed" data-section="Execution Configuration" data-text="update the created water quality protocol water quality protocol creation execution configuration">
+    <summary><span class="num">#52</span><span class="nm">Update the created Water Quality protocol<small>Water Quality Protocol Creation</small></span><span class="dur">28.2s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-53" data-status="passed" data-section="Execution Configuration" data-text="delete the created water quality protocol water quality protocol creation execution configuration">
+    <summary><span class="num">#53</span><span class="nm">Delete the created Water Quality protocol<small>Water Quality Protocol Creation</small></span><span class="dur">26.3s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details></div><div class="group" id="s-execution-dashboard" data-section="Execution Dashboard">
+    <h3>Execution Dashboard<span class="gcount">1/1 passed</span><span class="bar" role="img" aria-label="1 passed, 0 failed"><i class="g" style="flex:1"></i></span></h3>
+    <details class="sc passed" id="scenario-54" data-status="passed" data-section="Execution Dashboard" data-text="filter the execution dashboard by production line and clear it execution dashboard execution dashboard">
+    <summary><span class="num">#54</span><span class="nm">Filter the Execution Dashboard by production line and clear it<small>Execution Dashboard</small></span><span class="dur">13.0s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details></div><div class="group" id="s-requests" data-section="Requests">
+    <h3>Requests<span class="gcount">9/9 passed</span><span class="bar" role="img" aria-label="9 passed, 0 failed"><i class="g" style="flex:9"></i></span></h3>
+    <details class="sc passed" id="scenario-55" data-status="passed" data-section="Requests" data-text="verify requests page is displayed requests requests">
+    <summary><span class="num">#55</span><span class="nm">Verify Requests page is displayed<small>Requests</small></span><span class="dur">8.5s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-56" data-status="passed" data-section="Requests" data-text="search requests by keyword requests requests">
+    <summary><span class="num">#56</span><span class="nm">Search requests by keyword<small>Requests</small></span><span class="dur">17.0s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-57" data-status="passed" data-section="Requests" data-text="filter requests by request id requests requests">
+    <summary><span class="num">#57</span><span class="nm">Filter requests by Request ID<small>Requests</small></span><span class="dur">22.1s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-58" data-status="passed" data-section="Requests" data-text="filter requests by campaign requests requests">
+    <summary><span class="num">#58</span><span class="nm">Filter requests by Campaign<small>Requests</small></span><span class="dur">19.3s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-59" data-status="passed" data-section="Requests" data-text="filter requests by test attribute requests requests">
+    <summary><span class="num">#59</span><span class="nm">Filter requests by Test Attribute<small>Requests</small></span><span class="dur">18.0s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-60" data-status="passed" data-section="Requests" data-text="filter requests by status requests requests">
+    <summary><span class="num">#60</span><span class="nm">Filter requests by status<small>Requests</small></span><span class="dur">26.5s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-61" data-status="passed" data-section="Requests" data-text="filter requests by date range requests requests">
+    <summary><span class="num">#61</span><span class="nm">Filter requests by date range<small>Requests</small></span><span class="dur">17.3s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-62" data-status="passed" data-section="Requests" data-text="reset request filters requests requests">
+    <summary><span class="num">#62</span><span class="nm">Reset request filters<small>Requests</small></span><span class="dur">22.9s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-63" data-status="passed" data-section="Requests" data-text="view a request requests requests">
+    <summary><span class="num">#63</span><span class="nm">View a request<small>Requests</small></span><span class="dur">20.2s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details></div><div class="group" id="s-sample" data-section="Sample">
+    <h3>Sample<span class="gcount">1/1 passed</span><span class="bar" role="img" aria-label="1 passed, 0 failed"><i class="g" style="flex:1"></i></span></h3>
+    <details class="sc passed" id="scenario-64" data-status="passed" data-section="Sample" data-text="sample testing sample sample">
+    <summary><span class="num">#64</span><span class="nm">Sample Testing<small>Sample</small></span><span class="dur">16.8s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details></div><div class="group" id="s-user-role-management" data-section="User Role Management">
+    <h3>User Role Management<span class="gcount">3/3 passed</span><span class="bar" role="img" aria-label="3 passed, 0 failed"><i class="g" style="flex:3"></i></span></h3>
+    <details class="sc passed" id="scenario-65" data-status="passed" data-section="User Role Management" data-text="create a role user role management user role management">
+    <summary><span class="num">#65</span><span class="nm">Create a role<small>User Role Management</small></span><span class="dur">23.5s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-66" data-status="passed" data-section="User Role Management" data-text="edit an existing role&#39;s permissions user role management user role management">
+    <summary><span class="num">#66</span><span class="nm">Edit an existing role&#39;s permissions<small>User Role Management</small></span><span class="dur">29.9s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details><details class="sc passed" id="scenario-67" data-status="passed" data-section="User Role Management" data-text="delete an existing role user role management user role management">
+    <summary><span class="num">#67</span><span class="nm">Delete an existing role<small>User Role Management</small></span><span class="dur">14.3s</span><span class="badge passed"><span aria-hidden="true">✓</span>Passed</span></summary>
+    <div class="body"><p class="note">Step-by-step details were not included for this scenario in this sample.</p></div>
+  </details></div>
+  <p class="empty" id="empty" hidden>No scenarios match these filters.</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement; root.classList.add('js');
+  var views=[].slice.call(document.querySelectorAll('.view'));
+  var links=[].slice.call(document.querySelectorAll('.side a'));
+
+  /* theme: auto / light / dark, remembered when the browser allows it */
+  var tbtn=[].slice.call(document.querySelectorAll('.themes button'));
+  function setTheme(t,save){
+    if(t==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',t);
+    tbtn.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.theme===t);});
+    if(save){try{localStorage.setItem('pqa-theme',t);}catch(e){}}
+  }
+  var saved='auto'; try{saved=localStorage.getItem('pqa-theme')||'auto';}catch(e){}
+  setTheme(saved,false);
+  tbtn.forEach(function(b){b.addEventListener('click',function(){setTheme(b.dataset.theme,true);});});
+
+  /* views and links, all driven by the address bar so Back works and anything can be linked */
+  var status='', section='', query='';
+  var items=[].slice.call(document.querySelectorAll('.sc'));
+  var groups=[].slice.call(document.querySelectorAll('.group'));
+  var segs=[].slice.call(document.querySelectorAll('.seg button'));
+  var sec=document.getElementById('sec'), q=document.getElementById('q');
+
+  function show(id,sectionName){
+    views.forEach(function(v){v.classList.toggle('active',v.id===id);});
+    links.forEach(function(a){
+      var on = sectionName ? a.dataset.section===sectionName : (!a.dataset.section && a.dataset.view===id);
+      if(on) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');
+    });
+  }
+  function apply(){
+    var shown=0;
+    items.forEach(function(it){
+      var ok=(!status||it.dataset.status===status)&&(!section||it.dataset.section===section)&&(!query||it.dataset.text.indexOf(query)>-1);
+      it.hidden=!ok; if(ok) shown++;
+    });
+    groups.forEach(function(g){g.hidden=!g.querySelector('.sc:not([hidden])');});
+    document.getElementById('count').textContent='Showing '+shown+' of '+items.length+' scenarios';
+    document.getElementById('empty').hidden=shown>0;
+    segs.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.status===status);});
+    sec.value=section;
+  }
+  function route(){
+    var h=decodeURIComponent(location.hash.slice(1))||'overview';
+    var el=document.getElementById(h), view=el&&el.closest('.view');
+    if(!el||!view){view=document.getElementById('overview');el=view;}
+    var sectionName=null;
+    if(view.id==='scenarios'){
+      if(el.classList.contains('group')){sectionName=el.dataset.section;section=sectionName;status='';query='';q.value='';}
+      else if(el.classList.contains('sc')){status='';section='';query='';q.value='';el.open=true;}
+      apply();
+    }
+    show(view.id,sectionName);
+    document.documentElement.style.scrollPaddingTop='70px';
+    if(el===view||el.id==='scenarios'){window.scrollTo(0,0);} else {el.scrollIntoView();}
+  }
+  window.addEventListener('hashchange',route); route();
+
+  segs.forEach(function(b){b.addEventListener('click',function(){status=b.dataset.status;apply();});});
+  sec.addEventListener('change',function(){section=sec.value;apply();});
+  q.addEventListener('input',function(){query=q.value.trim().toLowerCase();apply();});
+  document.getElementById('expand').addEventListener('click',function(){items.forEach(function(i){if(!i.hidden)i.open=true;});});
+  document.getElementById('collapse').addEventListener('click',function(){items.forEach(function(i){i.open=false;});});
+
+  /* copy buttons */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.copy'); if(!b) return;
+    var text=b.dataset.copy, old=b.textContent;
+    function done(ok){b.textContent=ok?'Copied':'Copy failed';setTimeout(function(){b.textContent=old;},1500);}
+    try{
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);});}
+      else{var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();var ok=document.execCommand('copy');document.body.removeChild(t);done(ok);}
+    }catch(err){done(false);}
+  });
+
+  /* print: show everything */
+  document.getElementById('print').addEventListener('click',function(){window.print();});
+  window.addEventListener('beforeprint',function(){items.forEach(function(i){i.open=true;});});
+})();
+</script>
+</body>
+</html>

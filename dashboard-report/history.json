@@ -1,0 +1,164 @@
+[
+  {
+    "when": "2026-12-19T09:42:01.596Z",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 128709,
+    "failedTests": []
+  },
+  {
+    "when": "2026-12-19T10:28:03.910Z",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 131300,
+    "failedTests": []
+  },
+  {
+    "when": "2026-12-23T10:14:49.594Z",
+    "total": 1,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 330005,
+    "failedTests": [
+      "log in as DrinkPak user"
+    ]
+  },
+  {
+    "when": "2026-12-23T10:24:38.896Z",
+    "total": 2,
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 303470,
+    "failedTests": [
+      "Inbound flow › FTL Receipt RDC00013W (TES)"
+    ]
+  },
+  {
+    "when": "2026-12-23T10:32:12.380Z",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 131066,
+    "failedTests": []
+  },
+  {
+    "when": "2026-12-23T10:59:01.368Z",
+    "total": 2,
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 105674,
+    "failedTests": [
+      "Outbound flow › FTL Shipment SAM-ALN0056225"
+    ]
+  },
+  {
+    "when": "2026-12-23T14:26:57.621Z",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 128144,
+    "failedTests": []
+  },
+  {
+    "when": "2026-12-24T12:48:49.950Z",
+    "total": 2,
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 118509,
+    "failedTests": [
+      "Inbound flow › FTL Receipt RDC00013W (TES)"
+    ]
+  },
+  {
+    "when": "2026-12-24T12:53:13.224Z",
+    "total": 2,
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 87524,
+    "failedTests": [
+      "Inbound flow › FTL Receipt RDC00013W (TES)"
+    ]
+  },
+  {
+    "when": "2026-12-24T13:07:25.990Z",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 136083,
+    "failedTests": []
+  },
+  {
+    "when": "2026-12-24T13:13:51.895Z",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 132826,
+    "failedTests": []
+  },
+  {
+    "when": "2026-12-24T13:16:20.237Z",
+    "total": 2,
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 26856,
+    "failedTests": [
+      "Inbound flow › FTL Receipt RDC00013W (TES)"
+    ]
+  },
+  {
+    "when": "2026-12-24T13:18:04.434Z",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 127465,
+    "failedTests": []
+  },
+  {
+    "when": "2026-12-27T07:51:14.904Z",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 165684,
+    "failedTests": []
+  },
+  {
+    "when": "2026-12-27T07:55:22.237Z",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 139476,
+    "failedTests": []
+  }
+]

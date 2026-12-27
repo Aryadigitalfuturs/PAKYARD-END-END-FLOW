@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>PAKYARD Test Dashboard</title>
+<script>try{var t=localStorage.getItem('pky-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--card2:#eef2f6;--line:#dce2e9;--ink:#131c28;--mute:#586475;--accent:#1f62ac;--accent-ink:#fff;--ok:#14a84a;--ok-ink:#0b6b27;--ok-bg:#e0f5e8;--bad:#d93a3b;--bad-ink:#b02425;--bad-bg:#fdecec;--warn-ink:#8a5a00;--warn-bg:#fff1cf;--note:#eaf2fb;--code:#f2f5f8;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.06);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1218;--card:#161c24;--card2:#1e2630;--line:#2b3541;--ink:#e8edf2;--mute:#9eabba;--accent:#7db4f0;--accent-ink:#0d1218;--ok:#3ec16a;--ok-ink:#6fdb92;--ok-bg:#10301d;--bad:#ef5a5b;--bad-ink:#ff9c9c;--bad-bg:#3a1b1e;--warn-ink:#ffd27a;--warn-bg:#3b2f10;--note:#182739;--code:#0f151b;--shadow:none;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1218;--card:#161c24;--card2:#1e2630;--line:#2b3541;--ink:#e8edf2;--mute:#9eabba;--accent:#7db4f0;--accent-ink:#0d1218;--ok:#3ec16a;--ok-ink:#6fdb92;--ok-bg:#10301d;--bad:#ef5a5b;--bad-ink:#ff9c9c;--bad-bg:#3a1b1e;--warn-ink:#ffd27a;--warn-bg:#3b2f10;--note:#182739;--code:#0f151b;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-underline-offset:2px}code,pre{font-family:ui-monospace,Consolas,monospace}code{font-size:.9em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h2{font-size:22px;margin:0 0 10px}h3{margin:0}h4{margin:18px 0 6px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+p{margin:0 0 8px}.sub{color:var(--mute);font-size:13px}.spacer{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.pad{padding:18px 22px}
+.top{background:#0a2a52;color:#fff;padding:16px max(20px,calc((100% - 1280px)/2));display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:22px}.top p{margin:2px 0 0;color:#c4d4e8;font-size:13px}.top a{color:#cfe1ff}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner{padding:5px 14px;border-radius:99px;font-weight:700;font-size:13px}.banner.ok{background:#bff0d0;color:#0b5a24}.banner.bad{background:#ffd3d3;color:#8f1d1e}
+.themes{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:8px;overflow:hidden}
+.themes button{background:transparent;color:#fff;border:0;font:inherit;font-size:13px;padding:5px 11px;cursor:pointer}.themes button+button{border-left:1px solid rgba(255,255,255,.35)}
+.themes button[aria-pressed=true]{background:#fff;color:#0a2a52;font-weight:600}
+.tabs{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:6px max(14px,calc((100% - 1280px)/2))}
+.tabs a{color:var(--ink);text-decoration:none;padding:7px 12px;border-radius:8px;font-size:14px}.tabs a:hover{background:var(--card2)}
+.tabs a.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.tabs button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 12px;cursor:pointer}.tabs button:hover{background:var(--card2)}
+.pill{display:inline-block;min-width:20px;text-align:center;padding:0 7px;border-radius:99px;background:var(--bad);color:#fff;font-size:12px;font-weight:700;line-height:20px}.pill.n{background:var(--card2);color:var(--mute)}
+.tabs a.on .pill.n{background:rgba(255,255,255,.25);color:inherit}
+main{max-width:1280px;margin:0 auto;padding:24px 16px 80px}.sec{margin-bottom:44px}
+.hero{display:flex;gap:28px;align-items:center;padding:22px 28px;margin-bottom:14px;border-left:6px solid var(--ok)}.hero.badc{border-left-color:var(--bad)}
+.donut{width:140px;height:140px;flex:none}.d-num{font-size:26px;font-weight:700;fill:var(--ink)}.d-lbl{font-size:11px;fill:var(--mute)}
+.hero h3{font-size:24px;margin:2px 0 6px}.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:600;color:var(--mute);margin:0}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;padding:7px 14px;border-radius:8px;font-weight:600;font-size:14px;border:1px solid var(--accent)}.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:none;color:var(--accent);border-color:var(--line)}.btn.ghost:hover{background:var(--card2);filter:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+.kpi:hover{transform:translateY(-2px);border-color:var(--accent)}.kpi span{display:block;color:var(--mute);font-size:13px}.kpi strong{font-size:28px;line-height:1.3}
+.kpi.good strong{color:var(--ok-ink)}.kpi.bad strong{color:var(--bad-ink)}.kpi.warn strong{color:var(--warn-ink)}.hint{margin-top:8px}
+.h{font-size:17px;margin:26px 0 10px}
+.list .row{display:flex;gap:14px;align-items:center;padding:12px 18px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}.list .row:last-child{border-bottom:0}.list .row:hover{background:var(--card2)}
+.grow{flex:1;min-width:0}.row small{display:block;color:var(--mute);font-size:13px}.row .why{color:var(--bad-ink)}.chev{color:var(--mute);font-size:22px}
+.chip{display:inline-flex;gap:5px;align-items:center;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok-ink)}.chip.bad{background:var(--bad-bg);color:var(--bad-ink)}.chip.warn{background:var(--warn-bg);color:var(--warn-ink)}.chip.mute{background:var(--card2);color:var(--mute)}
+.ok-text{color:var(--ok-ink)}.bad-text{color:var(--bad-ink)}
+.flow{padding:16px 18px;margin-bottom:12px}.flow.has-fail{border-color:var(--bad)}.flow-h{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.pipe{display:flex;flex-wrap:wrap;gap:18px 22px}
+.node{flex:1 1 112px;min-width:112px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;text-decoration:none;color:var(--ink);position:relative;background:var(--card2)}
+.node:not(:last-child)::after{content:"›";position:absolute;right:-16px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:20px}
+.node .nm{display:block;font-weight:600;font-size:14px}.node .sub{display:block;font-size:12px}
+.node.ok{background:var(--ok-bg);border-color:var(--ok)}.node.ok .sub{color:var(--ok-ink)}.node.bad{background:var(--bad-bg);border-color:var(--bad)}.node.bad .sub{color:var(--bad-ink)}
+a.node:hover{filter:brightness(.96);box-shadow:0 0 0 2px var(--accent)}
+.scroll{overflow-x:auto}.tbl{width:100%;border-collapse:collapse;min-width:520px}.tbl th,.tbl td{padding:10px 16px;text-align:left;border-bottom:1px solid var(--line)}.tbl tr:last-child td{border-bottom:0}
+.tbl thead th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.tbl .n{text-align:right;font-variant-numeric:tabular-nums}.tbl .bc{width:32%}
+.meter{display:block;height:8px;border-radius:4px;background:var(--card2);overflow:hidden}.meter i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.fail{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:12px;padding:20px 24px;margin-bottom:20px;box-shadow:var(--shadow)}
+.fail header{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}.fail h3{font-size:18px;display:flex;gap:10px;align-items:baseline}
+.idx{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--bad);color:#fff;font-size:13px;flex:none}.path{margin:4px 0 0 36px}
+.plain{background:var(--note);border-radius:10px;padding:12px 16px;margin-top:12px}.plain p{margin:3px 0}
+.zoom{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:none;cursor:zoom-in;max-width:640px;display:block}.zoom img{display:block;width:100%}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.bh{display:flex;justify-content:space-between;align-items:end}
+.copy{font:inherit;font-size:12px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:3px 10px;cursor:pointer}.copy:hover{background:var(--card2)}.copy.big{font-size:13px;padding:6px 12px;border-radius:8px;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.copy.big:hover{filter:brightness(1.08)}
+pre{margin:6px 0 0;padding:12px 14px;background:var(--code);border:1px solid var(--line);border-radius:8px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}.seg button{border:0;background:none;color:var(--ink);font:inherit;padding:7px 12px;cursor:pointer}.seg button+button{border-left:1px solid var(--line)}
+.seg b{color:var(--mute);margin-left:4px}.seg [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}.seg [aria-pressed=true] b{color:inherit}
+select,input[type=search]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}input[type=search]{width:230px;max-width:100%}
+.ghost{font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:7px 12px;cursor:pointer}.ghost:hover{background:var(--card2)}
+#tlist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:10px}.tc.failed{border-color:var(--bad)}.tc.flaky{border-color:var(--warn-ink)}
+.tc>summary{display:flex;gap:12px;align-items:center;padding:11px 16px;cursor:pointer;list-style:none}.tc>summary::-webkit-details-marker{display:none}
+.tc>summary::before{content:"▸";color:var(--mute);transition:transform .15s}.tc[open]>summary::before{transform:rotate(90deg)}.tc>summary:hover{background:var(--card2);border-radius:10px}
+.nm{flex:1;min-width:0;font-weight:600}.nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}.dur{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.body{border-top:1px solid var(--line);padding:6px 18px 16px}
+.meta,.envl{margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 24px}.envl{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.meta div,.envl div{padding:6px 0;border-bottom:1px solid var(--line)}dt{color:var(--mute);font-size:12px}dd{margin:0;overflow-wrap:anywhere}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:22px minmax(0,1fr) 110px;gap:10px;padding:7px 0 7px calc(var(--d,0)*20px);border-bottom:1px dashed var(--line);scroll-margin-top:90px}
+.steps li:last-child{border-bottom:0}.steps .ic{font-weight:700;color:var(--ok-ink)}.steps .bad .ic{color:var(--bad-ink)}
+.steps li.bad{background:var(--bad-bg);border-radius:8px;margin:2px 0;padding-right:8px}
+.steps .t{text-align:right;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}.steps .t i{display:block;height:3px;margin:3px 0 0 auto;background:var(--accent);border-radius:2px;opacity:.6}
+.err{margin:3px 0 0;color:var(--bad-ink);font-size:13px;overflow-wrap:anywhere}.attempts{margin:0;padding-left:20px}.attempts li{padding:2px 0}.more{margin:10px 0 0}
+.flash{animation:flash 1.6s ease-out}@keyframes flash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
+.chart{width:100%;height:auto;max-height:230px}.ax{font-size:9px;fill:var(--mute)}.legend{margin:6px 0 0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 12px;vertical-align:-1px}.sw:first-child{margin-left:0}.sw.g{background:var(--ok)}.sw.r{background:var(--bad)}.sw.m{background:var(--line)}.sw.l{background:var(--accent)}
+.list2 .run{border-bottom:1px solid var(--line);padding:0 18px}.list2 .run:last-child{border-bottom:0}.list2 summary{display:flex;gap:12px;align-items:center;padding:11px 0;cursor:pointer}.list2 .run ul,.list2 .run p{padding-bottom:12px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+dialog{border:0;padding:12px;border-radius:10px;max-width:96vw;max-height:96vh;background:var(--card);color:var(--ink)}dialog::backdrop{background:rgba(0,0,0,.72)}
+dialog img{display:block;max-width:100%;max-height:calc(96vh - 70px);margin-top:10px}dialog button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;padding:5px 14px;cursor:pointer}
+@media (max-width:760px){.hero{flex-direction:column;text-align:center}.steps li{grid-template-columns:22px minmax(0,1fr) 72px}.fail{padding:16px}.path{margin-left:0}.node:not(:last-child)::after{display:none}.tabs .spacer{display:none}}
+@media print{.tabs,.toolbar,.tools .themes,.copy,.actions,.more,.hint{display:none!important}body{background:#fff}.top{background:#fff;color:#000;border-bottom:2px solid #000}.top p,.top a{color:#333}.sec{break-inside:avoid-page}.fail,.tc,.kpi{break-inside:avoid}pre{max-height:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.kpi{transition:none}.flash{animation:none}}
+</style></head><body>
+<header class="top">
+  <div><h1>PAKYARD Test Dashboard</h1><p>26 Dec 2026, 23:55 · <a href="https://dev.pakyard.drinkpak.com" target="_blank">https://dev.pakyard.drinkpak.com</a> · run time 2m 19s</p></div>
+  <div class="tools">
+    <span class="banner ok">✓ ALL PASSED</span>
+    <div class="themes" role="group" aria-label="Colour theme"><button type="button" data-theme="auto" aria-pressed="true">Auto</button><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Dashboard sections"><a href="#summary">Summary</a><a href="#flow">Inbound flow</a><a href="#failures">Failures</a><a href="#tests">All tests <span class="pill n">2</span></a><a href="#trends">Trends</a><a href="#env">Environment</a>
+<span class="spacer"></span><button type="button" class="copy big" data-copy="PAKYARD test run, 26 Dec 2026, 23:55
+✅ ALL PASSED: 2 of 2 passed (100%), 0 failed, 0 skipped.
+Run time: 2m 19s · Site: https://dev.pakyard.drinkpak.com">Copy summary for Teams</button><button type="button" id="dl">Download JSON</button><button type="button" id="print">Print / PDF</button></nav>
+<main>
+
+<section id="summary" class="sec"><h2 class="sr">Summary</h2>
+<div class="hero card good"><svg class="donut" viewBox="0 0 140 140" role="img" aria-label="2 of 2 tests passed">
+<circle cx="70" cy="70" r="54" fill="none" stroke="var(--line)" stroke-width="14"/>
+<circle cx="70" cy="70" r="54" fill="none" stroke="var(--ok)" stroke-width="14" stroke-dasharray="339.29 0.00" transform="rotate(-90 70 70)"/>
+<text x="70" y="68" text-anchor="middle" class="d-num">100%</text><text x="70" y="88" text-anchor="middle" class="d-lbl">pass rate</text></svg><div class="hero-text"><p class="eyebrow">Run summary</p>
+<h3>All 2 tests passed</h3>
+<p>2 passed · 0 failed · 0 skipped · run time 2m 19s</p>
+<p class="sub">Previous run (26 Dec 2026, 23:51): 2 of 2 passed, 0 failed, took 2m 46s</p>
+</div></div>
+<div class="kpis"><a class="kpi " href="#tests" data-filter=""><span>Total tests</span><strong>2</strong></a><a class="kpi good" href="#tests" data-filter="passed"><span>Passed</span><strong>2</strong></a><a class="kpi " href="#tests" data-filter="flaky"><span>Passed after retry</span><strong>0</strong></a><a class="kpi " href="#tests" data-filter="failed"><span>Failed</span><strong>0</strong></a><a class="kpi " href="#tests" data-filter="skipped"><span>Skipped</span><strong>0</strong></a><a class="kpi " href="#tests" data-filter=""><span>Run time</span><strong>2m 19s</strong></a></div>
+<p class="sub hint">Tip: click a number card to see only those tests.</p>
+
+</section>
+
+<section id="flow" class="sec"><h2>Inbound flow, stage by stage</h2><p class="sub">Click any stage to jump to its steps.</p><div class="card flow "><div class="flow-h"><div><b>Inbound flow › FTL Receipt RDC00013W (TES)</b><div class="sub">inbound-flow.spec.ts · 2m 07s</div></div><div><span class="chip ok"><span aria-hidden="true">✓</span>Passed</span> <a class="btn ghost" href="#t0">Open details</a></div></div><div class="pipe"><a class="node ok" href="#t1" title="Jump to Login"><span class="nm">Login</span><span class="sub">✓ Passed · 11s</span></a><a class="node ok" href="#t0-s1" title="Jump to Appointment"><span class="nm">Appointment</span><span class="sub">✓ Passed · 33s</span></a><a class="node ok" href="#t0-s2" title="Jump to Check In"><span class="nm">Check In</span><span class="sub">✓ Passed · 4s</span></a><a class="node ok" href="#t0-s4" title="Jump to Seal"><span class="nm">Seal</span><span class="sub">✓ Passed · 17s</span></a><a class="node ok" href="#t0-s5" title="Jump to Inspection"><span class="nm">Inspection</span><span class="sub">✓ Passed · 16s</span></a><a class="node ok" href="#t0-s6" title="Jump to Upload Document"><span class="nm">Upload Document</span><span class="sub">✓ Passed · 13s</span></a><a class="node ok" href="#t0-s7" title="Jump to Unloading"><span class="nm">Unloading</span><span class="sub">✓ Passed · 13s</span></a><a class="node ok" href="#t0-s8" title="Jump to Document Verification"><span class="nm">Document Verification</span><span class="sub">✓ Passed · 6s</span></a><a class="node ok" href="#t0-s9" title="Jump to Check Out"><span class="nm">Check Out</span><span class="sub">✓ Passed · 24s</span></a></div></div>
+<h3 class="h">Where the time goes <span class="sub">average per stage</span></h3>
+<div class="card scroll"><table class="tbl"><thead><tr><th>Stage</th><th class="n">Passed</th><th class="n">Failed</th><th class="n">Avg time</th><th class="bc"><span class="sr">Time</span></th></tr></thead><tbody><tr><td>Login</td><td class="n">1</td><td class="n ">0</td><td class="n">11s</td><td class="bc"><span class="meter"><i style="width:33.880681988433764%"></i></span></td></tr><tr><td>Appointment <span class="chip mute">slowest</span></td><td class="n">1</td><td class="n ">0</td><td class="n">33s</td><td class="bc"><span class="meter"><i style="width:100%"></i></span></td></tr><tr><td>Check In</td><td class="n">1</td><td class="n ">0</td><td class="n">4s</td><td class="bc"><span class="meter"><i style="width:12.23144458094867%"></i></span></td></tr><tr><td>Seal</td><td class="n">1</td><td class="n ">0</td><td class="n">17s</td><td class="bc"><span class="meter"><i style="width:50.699667395799%"></i></span></td></tr><tr><td>Inspection</td><td class="n">1</td><td class="n ">0</td><td class="n">16s</td><td class="bc"><span class="meter"><i style="width:48.80891738830792%"></i></span></td></tr><tr><td>Upload Document</td><td class="n">1</td><td class="n ">0</td><td class="n">13s</td><td class="bc"><span class="meter"><i style="width:39.729721631258805%"></i></span></td></tr><tr><td>Unloading</td><td class="n">1</td><td class="n ">0</td><td class="n">13s</td><td class="bc"><span class="meter"><i style="width:37.665178437659186%"></i></span></td></tr><tr><td>Document Verification</td><td class="n">1</td><td class="n ">0</td><td class="n">6s</td><td class="bc"><span class="meter"><i style="width:18.053516315584456%"></i></span></td></tr><tr><td>Check Out</td><td class="n">1</td><td class="n ">0</td><td class="n">24s</td><td class="bc"><span class="meter"><i style="width:70.7488089173883%"></i></span></td></tr></tbody></table></div></section>
+
+<section id="failures" class="sec"><h2>What went wrong </h2>
+<div class="card empty">🎉 No failures in this run.</div></section>
+
+<section id="tests" class="sec"><h2>All tests</h2>
+<div class="toolbar"><div class="seg" role="group" aria-label="Filter by result">
+<button type="button" data-status="" aria-pressed="true">All <b>2</b></button><button type="button" data-status="passed" aria-pressed="false">Passed <b>2</b></button><button type="button" data-status="flaky" aria-pressed="false">Retry <b>0</b></button><button type="button" data-status="failed" aria-pressed="false">Failed <b>0</b></button><button type="button" data-status="skipped" aria-pressed="false">Skipped <b>0</b></button></div>
+<label class="sr" for="proj">Project</label><select id="proj"><option value="">All projects</option><option>drinkpak</option><option>setup</option></select>
+<label class="sr" for="sort">Sort</label><select id="sort"><option value="">Default order</option><option value="failed">Failed first</option><option value="slow">Slowest first</option></select>
+<label class="sr" for="q">Search</label><input type="search" id="q" placeholder="Search tests…" autocomplete="off">
+<span class="spacer"></span><button type="button" class="ghost" id="expand">Expand all</button><button type="button" class="ghost" id="collapse">Collapse all</button></div>
+<p class="sub" id="count" aria-live="polite">Showing 2 of 2 tests</p>
+<div id="tlist"><details class="tc passed" id="t0" data-status="passed" data-project="drinkpak" data-dur="126725" data-text="inbound flow › ftl receipt rdc00013w (tes) inbound-flow.spec.ts drinkpak">
+<summary><span class="chip ok"><span aria-hidden="true">✓</span>Passed</span><span class="nm">Inbound flow › FTL Receipt RDC00013W (TES)<small>drinkpak · inbound-flow.spec.ts</small></span><span class="dur">2m 07s</span></summary>
+<div class="body">
+<dl class="meta"><div><dt>File</dt><dd>inbound-flow.spec.ts:168</dd></div><div><dt>Project</dt><dd>drinkpak</dd></div><div><dt>Started</dt><dd>26 Dec 2026, 23:55</dd></div><div><dt>Duration</dt><dd>2m 07s</dd></div><div><dt>Worker</dt><dd>#1</dd></div></dl>
+<h4>Flow</h4><div class="pipe"><a class="node ok" href="#t1" title="Jump to Login"><span class="nm">Login</span><span class="sub">✓ Passed · 11s</span></a><a class="node ok" href="#t0-s1" title="Jump to Appointment"><span class="nm">Appointment</span><span class="sub">✓ Passed · 33s</span></a><a class="node ok" href="#t0-s2" title="Jump to Check In"><span class="nm">Check In</span><span class="sub">✓ Passed · 4s</span></a><a class="node ok" href="#t0-s4" title="Jump to Seal"><span class="nm">Seal</span><span class="sub">✓ Passed · 17s</span></a><a class="node ok" href="#t0-s5" title="Jump to Inspection"><span class="nm">Inspection</span><span class="sub">✓ Passed · 16s</span></a><a class="node ok" href="#t0-s6" title="Jump to Upload Document"><span class="nm">Upload Document</span><span class="sub">✓ Passed · 13s</span></a><a class="node ok" href="#t0-s7" title="Jump to Unloading"><span class="nm">Unloading</span><span class="sub">✓ Passed · 13s</span></a><a class="node ok" href="#t0-s8" title="Jump to Document Verification"><span class="nm">Document Verification</span><span class="sub">✓ Passed · 6s</span></a><a class="node ok" href="#t0-s9" title="Jump to Check Out"><span class="nm">Check Out</span><span class="sub">✓ Passed · 24s</span></a></div>
+
+<h4>Steps</h4><ol class="steps"><li id="t0-s1" class="" style="--d:0"><span class="ic" aria-label="Passed">✓</span><div class="st">1. Create Inbound appointment</div><span class="t">33s<i style="width:26.334977313079506%"></i></span></li><li id="t0-s2" class="" style="--d:0"><span class="ic" aria-label="Passed">✓</span><div class="st">2. Manual Check-in</div><span class="t">4s<i style="width:3.21246794239495%"></i></span></li><li id="t0-s3" class="" style="--d:0"><span class="ic" aria-label="Passed">✓</span><div class="st">3. Assign dock door</div><span class="t">11 ms<i style="width:2%"></i></span></li><li id="t0-s4" class="" style="--d:0"><span class="ic" aria-label="Passed">✓</span><div class="st">4. Seal</div><span class="t">17s<i style="width:13.35174590649043%"></i></span></li><li id="t0-s5" class="" style="--d:0"><span class="ic" aria-label="Passed">✓</span><div class="st">5. Inspection</div><span class="t">16s<i style="width:12.853817320970606%"></i></span></li><li id="t0-s6" class="" style="--d:0"><span class="ic" aria-label="Passed">✓</span><div class="st">6. Upload document</div><span class="t">13s<i style="width:10.462813178141646%"></i></span></li><li id="t0-s7" class="" style="--d:0"><span class="ic" aria-label="Passed">✓</span><div class="st">7. Unloading</div><span class="t">13s<i style="width:9.919116196488458%"></i></span></li><li id="t0-s8" class="" style="--d:0"><span class="ic" aria-label="Passed">✓</span><div class="st">8. Document Verification</div><span class="t">6s<i style="width:4.754389425922273%"></i></span></li><li id="t0-s9" class="" style="--d:0"><span class="ic" aria-label="Passed">✓</span><div class="st">9. Check out</div><span class="t">24s<i style="width:18.63168277766818%"></i></span></li></ol>
+
+
+
+</div></details><details class="tc passed" id="t1" data-status="passed" data-project="setup" data-dur="11307" data-text="log in as drinkpak user auth.setup.ts setup">
+<summary><span class="chip ok"><span aria-hidden="true">✓</span>Passed</span><span class="nm">log in as DrinkPak user<small>setup · auth.setup.ts</small></span><span class="dur">11s</span></summary>
+<div class="body">
+<dl class="meta"><div><dt>File</dt><dd>auth.setup.ts:23</dd></div><div><dt>Project</dt><dd>setup</dd></div><div><dt>Started</dt><dd>26 Dec 2026, 23:55</dd></div><div><dt>Duration</dt><dd>11s</dd></div><div><dt>Worker</dt><dd>#0</dd></div></dl>
+
+
+<h4>Steps</h4><p class="sub">This test has no named steps.</p>
+
+
+
+</div></details></div><p class="sub" id="none" hidden>No tests match these filters.</p></section>
+
+<section id="trends" class="sec"><h2>Trends <span class="sub">last 15 runs</span></h2><div class="card pad"><svg class="chart" viewBox="0 0 640 150" role="img" aria-label="Pass and fail counts for the last 15 runs"><g><title>19 Dec 2026, 01:42: 2 of 2 passed, 0 failed, 2m 09s</title>
+<rect x="25.0" y="10.0" width="33.733333333333334" height="120.0" fill="var(--ok)" rx="2"/>
+<rect x="25.0" y="10.0" width="33.733333333333334" height="0.0" fill="var(--bad)" rx="2"/>
+<rect x="25.0" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="41.9" y="144" text-anchor="middle" class="ax">19 Dec</text></g><g><title>19 Dec 2026, 02:28: 2 of 2 passed, 0 failed, 2m 11s</title>
+<rect x="64.7" y="10.0" width="33.733333333333334" height="120.0" fill="var(--ok)" rx="2"/>
+<rect x="64.7" y="10.0" width="33.733333333333334" height="0.0" fill="var(--bad)" rx="2"/>
+<rect x="64.7" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="81.6" y="144" text-anchor="middle" class="ax">19 Dec</text></g><g><title>23 Dec 2026, 02:14: 0 of 1 passed, 1 failed, 5m 30s</title>
+<rect x="104.5" y="130.0" width="33.733333333333334" height="0.0" fill="var(--ok)" rx="2"/>
+<rect x="104.5" y="70.0" width="33.733333333333334" height="60.0" fill="var(--bad)" rx="2"/>
+<rect x="104.5" y="70.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="121.3" y="144" text-anchor="middle" class="ax">23 Dec</text></g><g><title>23 Dec 2026, 02:24: 1 of 2 passed, 1 failed, 5m 03s</title>
+<rect x="144.2" y="70.0" width="33.733333333333334" height="60.0" fill="var(--ok)" rx="2"/>
+<rect x="144.2" y="10.0" width="33.733333333333334" height="60.0" fill="var(--bad)" rx="2"/>
+<rect x="144.2" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="161.1" y="144" text-anchor="middle" class="ax">23 Dec</text></g><g><title>23 Dec 2026, 02:32: 2 of 2 passed, 0 failed, 2m 11s</title>
+<rect x="183.9" y="10.0" width="33.733333333333334" height="120.0" fill="var(--ok)" rx="2"/>
+<rect x="183.9" y="10.0" width="33.733333333333334" height="0.0" fill="var(--bad)" rx="2"/>
+<rect x="183.9" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="200.8" y="144" text-anchor="middle" class="ax">23 Dec</text></g><g><title>23 Dec 2026, 02:59: 1 of 2 passed, 1 failed, 1m 46s</title>
+<rect x="223.7" y="70.0" width="33.733333333333334" height="60.0" fill="var(--ok)" rx="2"/>
+<rect x="223.7" y="10.0" width="33.733333333333334" height="60.0" fill="var(--bad)" rx="2"/>
+<rect x="223.7" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="240.5" y="144" text-anchor="middle" class="ax">23 Dec</text></g><g><title>23 Dec 2026, 06:26: 2 of 2 passed, 0 failed, 2m 08s</title>
+<rect x="263.4" y="10.0" width="33.733333333333334" height="120.0" fill="var(--ok)" rx="2"/>
+<rect x="263.4" y="10.0" width="33.733333333333334" height="0.0" fill="var(--bad)" rx="2"/>
+<rect x="263.4" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="280.3" y="144" text-anchor="middle" class="ax">23 Dec</text></g><g><title>24 Dec 2026, 04:48: 1 of 2 passed, 1 failed, 1m 59s</title>
+<rect x="303.1" y="70.0" width="33.733333333333334" height="60.0" fill="var(--ok)" rx="2"/>
+<rect x="303.1" y="10.0" width="33.733333333333334" height="60.0" fill="var(--bad)" rx="2"/>
+<rect x="303.1" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="320.0" y="144" text-anchor="middle" class="ax">24 Dec</text></g><g><title>24 Dec 2026, 04:53: 1 of 2 passed, 1 failed, 1m 28s</title>
+<rect x="342.9" y="70.0" width="33.733333333333334" height="60.0" fill="var(--ok)" rx="2"/>
+<rect x="342.9" y="10.0" width="33.733333333333334" height="60.0" fill="var(--bad)" rx="2"/>
+<rect x="342.9" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="359.7" y="144" text-anchor="middle" class="ax">24 Dec</text></g><g><title>24 Dec 2026, 05:07: 2 of 2 passed, 0 failed, 2m 16s</title>
+<rect x="382.6" y="10.0" width="33.733333333333334" height="120.0" fill="var(--ok)" rx="2"/>
+<rect x="382.6" y="10.0" width="33.733333333333334" height="0.0" fill="var(--bad)" rx="2"/>
+<rect x="382.6" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="399.5" y="144" text-anchor="middle" class="ax">24 Dec</text></g><g><title>24 Dec 2026, 05:13: 2 of 2 passed, 0 failed, 2m 13s</title>
+<rect x="422.3" y="10.0" width="33.733333333333334" height="120.0" fill="var(--ok)" rx="2"/>
+<rect x="422.3" y="10.0" width="33.733333333333334" height="0.0" fill="var(--bad)" rx="2"/>
+<rect x="422.3" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="439.2" y="144" text-anchor="middle" class="ax">24 Dec</text></g><g><title>24 Dec 2026, 05:16: 1 of 2 passed, 1 failed, 27s</title>
+<rect x="462.1" y="70.0" width="33.733333333333334" height="60.0" fill="var(--ok)" rx="2"/>
+<rect x="462.1" y="10.0" width="33.733333333333334" height="60.0" fill="var(--bad)" rx="2"/>
+<rect x="462.1" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="478.9" y="144" text-anchor="middle" class="ax">24 Dec</text></g><g><title>24 Dec 2026, 05:18: 2 of 2 passed, 0 failed, 2m 07s</title>
+<rect x="501.8" y="10.0" width="33.733333333333334" height="120.0" fill="var(--ok)" rx="2"/>
+<rect x="501.8" y="10.0" width="33.733333333333334" height="0.0" fill="var(--bad)" rx="2"/>
+<rect x="501.8" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="518.7" y="144" text-anchor="middle" class="ax">24 Dec</text></g><g><title>26 Dec 2026, 23:51: 2 of 2 passed, 0 failed, 2m 46s</title>
+<rect x="541.5" y="10.0" width="33.733333333333334" height="120.0" fill="var(--ok)" rx="2"/>
+<rect x="541.5" y="10.0" width="33.733333333333334" height="0.0" fill="var(--bad)" rx="2"/>
+<rect x="541.5" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="558.4" y="144" text-anchor="middle" class="ax">26 Dec</text></g><g><title>26 Dec 2026, 23:55: 2 of 2 passed, 0 failed, 2m 19s</title>
+<rect x="581.3" y="10.0" width="33.733333333333334" height="120.0" fill="var(--ok)" rx="2"/>
+<rect x="581.3" y="10.0" width="33.733333333333334" height="0.0" fill="var(--bad)" rx="2"/>
+<rect x="581.3" y="10.0" width="33.733333333333334" height="0.0" fill="var(--line)" rx="2"/>
+<text x="598.1" y="144" text-anchor="middle" class="ax">26 Dec</text></g><polyline points="41.9,87.1 81.6,86.2 121.3,20.0 161.1,28.8 200.8,86.3 240.5,94.8 280.3,87.3 320.0,90.5 359.7,100.8 399.5,84.6 439.2,85.7 478.9,121.0 518.7,87.5 558.4,74.8 598.1,83.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/></svg>
+<p class="sub legend"><span class="sw g"></span>Passed <span class="sw r"></span>Failed <span class="sw m"></span>Skipped <span class="sw l"></span>Run time (dashed line, slowest = 5m 30s)</p></div>
+<h3 class="h">Run history</h3><div class="card list2"><details class="run"><summary><span class="chip ok">All passed</span><span class="grow">26 Dec 2026, 23:55 <span class="chip mute">this run</span></span><span class="sub">2/2 passed · 2m 19s</span></summary><p class="sub" style="margin:8px 0 0">No failures.</p></details><details class="run"><summary><span class="chip ok">All passed</span><span class="grow">26 Dec 2026, 23:51</span><span class="sub">2/2 passed · 2m 46s</span></summary><p class="sub" style="margin:8px 0 0">No failures.</p></details><details class="run"><summary><span class="chip ok">All passed</span><span class="grow">24 Dec 2026, 05:18</span><span class="sub">2/2 passed · 2m 07s</span></summary><p class="sub" style="margin:8px 0 0">No failures.</p></details><details class="run"><summary><span class="chip bad">1 failed</span><span class="grow">24 Dec 2026, 05:16</span><span class="sub">1/2 passed · 27s</span></summary><ul class="attempts"><li class="bad-text">Inbound flow › FTL Receipt RDC00013W (TES)</li></ul></details><details class="run"><summary><span class="chip ok">All passed</span><span class="grow">24 Dec 2026, 05:13</span><span class="sub">2/2 passed · 2m 13s</span></summary><p class="sub" style="margin:8px 0 0">No failures.</p></details><details class="run"><summary><span class="chip ok">All passed</span><span class="grow">24 Dec 2026, 05:07</span><span class="sub">2/2 passed · 2m 16s</span></summary><p class="sub" style="margin:8px 0 0">No failures.</p></details><details class="run"><summary><span class="chip bad">1 failed</span><span class="grow">24 Dec 2026, 04:53</span><span class="sub">1/2 passed · 1m 28s</span></summary><ul class="attempts"><li class="bad-text">Inbound flow › FTL Receipt RDC00013W (TES)</li></ul></details><details class="run"><summary><span class="chip bad">1 failed</span><span class="grow">24 Dec 2026, 04:48</span><span class="sub">1/2 passed · 1m 59s</span></summary><ul class="attempts"><li class="bad-text">Inbound flow › FTL Receipt RDC00013W (TES)</li></ul></details><details class="run"><summary><span class="chip ok">All passed</span><span class="grow">23 Dec 2026, 06:26</span><span class="sub">2/2 passed · 2m 08s</span></summary><p class="sub" style="margin:8px 0 0">No failures.</p></details><details class="run"><summary><span class="chip bad">1 failed</span><span class="grow">23 Dec 2026, 02:59</span><span class="sub">1/2 passed · 1m 46s</span></summary><ul class="attempts"><li class="bad-text">Outbound flow › FTL Shipment SAM-ALN0056225</li></ul></details><details class="run"><summary><span class="chip ok">All passed</span><span class="grow">23 Dec 2026, 02:32</span><span class="sub">2/2 passed · 2m 11s</span></summary><p class="sub" style="margin:8px 0 0">No failures.</p></details><details class="run"><summary><span class="chip bad">1 failed</span><span class="grow">23 Dec 2026, 02:24</span><span class="sub">1/2 passed · 5m 03s</span></summary><ul class="attempts"><li class="bad-text">Inbound flow › FTL Receipt RDC00013W (TES)</li></ul></details><details class="run"><summary><span class="chip bad">1 failed</span><span class="grow">23 Dec 2026, 02:14</span><span class="sub">0/1 passed · 5m 30s</span></summary><ul class="attempts"><li class="bad-text">log in as DrinkPak user</li></ul></details><details class="run"><summary><span class="chip ok">All passed</span><span class="grow">19 Dec 2026, 02:28</span><span class="sub">2/2 passed · 2m 11s</span></summary><p class="sub" style="margin:8px 0 0">No failures.</p></details><details class="run"><summary><span class="chip ok">All passed</span><span class="grow">19 Dec 2026, 01:42</span><span class="sub">2/2 passed · 2m 09s</span></summary><p class="sub" style="margin:8px 0 0">No failures.</p></details></div></section>
+
+<section id="env" class="sec"><h2>Environment</h2><div class="card pad"><dl class="envl"><div><dt>Website tested</dt><dd><a href="https://dev.pakyard.drinkpak.com" target="_blank">https://dev.pakyard.drinkpak.com</a></dd></div><div><dt>Started</dt><dd>26 Dec 2026, 23:55</dd></div><div><dt>Finished</dt><dd>26 Dec 2026, 23:57</dd></div><div><dt>Run time</dt><dd>2m 19s</dd></div><div><dt>Playwright</dt><dd>1.65.1</dd></div><div><dt>Node.js</dt><dd>v26.13.1</dd></div><div><dt>Computer</dt><dd>darwin (arm64)</dd></div><div><dt>Parallel workers</dt><dd>2</dd></div><div><dt>Projects</dt><dd>drinkpak, setup</dd></div><div><dt>Retries allowed</dt><dd>0</dd></div></dl></div>
+<p class="sub" style="margin-top:20px">Full technical report with traces and videos: run <code>npm run report</code>. This file was generated 26 Dec 2026, 23:57.</p></section>
+</main>
+<dialog id="viewer" aria-label="Screenshot"><button type="button" id="vclose">Close</button><img alt=""></dialog>
+<script type="application/json" id="data">{"generatedAt":"2026-12-27T07:57:41.714Z","site":"https://dev.pakyard.drinkpak.com","summary":{"total":2,"passed":2,"flaky":0,"failed":0,"skipped":0,"passRate":100,"durationMs":139476},"tests":[{"id":"cdfce6cd0bc17ef5c7d4-f7c50184cef00d1fed86","idx":0,"title":"Inbound flow › FTL Receipt RDC00013W (TES)","project":"drinkpak","file":"inbound-flow.spec.ts","line":168,"status":"passed","durationMs":126725,"startedAt":"2026-12-27T07:55:34.531Z","worker":1,"errorText":"","friendly":{},"annotations":[],"links":[],"shots":[],"steps":[{"n":1,"title":"1. Create Inbound appointment","depth":0,"durationMs":33373,"error":""},{"n":2,"title":"2. Manual Check-in","depth":0,"durationMs":4071,"error":""},{"n":3,"title":"3. Assign dock door","depth":0,"durationMs":11,"error":""},{"n":4,"title":"4. Seal","depth":0,"durationMs":16920,"error":""},{"n":5,"title":"5. Inspection","depth":0,"durationMs":16289,"error":""},{"n":6,"title":"6. Upload document","depth":0,"durationMs":13259,"error":""},{"n":7,"title":"7. Unloading","depth":0,"durationMs":12570,"error":""},{"n":8,"title":"8. Document Verification","depth":0,"durationMs":6025,"error":""},{"n":9,"title":"9. Check out","depth":0,"durationMs":23611,"error":""}],"attempts":[{"retry":0,"status":"passed","durationMs":126725,"error":"","startedAt":"2026-12-27T07:55:34.531Z"}]},{"id":"17e3fe6f4d9d8bd79c6b-96c1272064041c9e9087","idx":1,"title":"log in as DrinkPak user","project":"setup","file":"auth.setup.ts","line":23,"status":"passed","durationMs":11307,"startedAt":"2026-12-27T07:55:22.397Z","worker":0,"errorText":"","friendly":{},"annotations":[],"links":[],"shots":[],"steps":[],"attempts":[{"retry":0,"status":"passed","durationMs":11307,"error":"","startedAt":"2026-12-27T07:55:22.397Z"}]}],"history":[{"when":"2026-12-19T09:42:01.596Z","total":2,"passed":2,"failed":0,"skipped":0,"flaky":0,"durationMs":128709,"failedTests":[]},{"when":"2026-12-19T10:28:03.910Z","total":2,"passed":2,"failed":0,"skipped":0,"flaky":0,"durationMs":131300,"failedTests":[]},{"when":"2026-12-23T10:14:49.594Z","total":1,"passed":0,"failed":1,"skipped":0,"flaky":0,"durationMs":330005,"failedTests":["log in as DrinkPak user"]},{"when":"2026-12-23T10:24:38.896Z","total":2,"passed":1,"failed":1,"skipped":0,"flaky":0,"durationMs":303470,"failedTests":["Inbound flow › FTL Receipt RDC00013W (TES)"]},{"when":"2026-12-23T10:32:12.380Z","total":2,"passed":2,"failed":0,"skipped":0,"flaky":0,"durationMs":131066,"failedTests":[]},{"when":"2026-12-23T10:59:01.368Z","total":2,"passed":1,"failed":1,"skipped":0,"flaky":0,"durationMs":105674,"failedTests":["Outbound flow › FTL Shipment SAM-ALN0056225"]},{"when":"2026-12-23T14:26:57.621Z","total":2,"passed":2,"failed":0,"skipped":0,"flaky":0,"durationMs":128144,"failedTests":[]},{"when":"2026-12-24T12:48:49.950Z","total":2,"passed":1,"failed":1,"skipped":0,"flaky":0,"durationMs":118509,"failedTests":["Inbound flow › FTL Receipt RDC00013W (TES)"]},{"when":"2026-12-24T12:53:13.224Z","total":2,"passed":1,"failed":1,"skipped":0,"flaky":0,"durationMs":87524,"failedTests":["Inbound flow › FTL Receipt RDC00013W (TES)"]},{"when":"2026-12-24T13:07:25.990Z","total":2,"passed":2,"failed":0,"skipped":0,"flaky":0,"durationMs":136083,"failedTests":[]},{"when":"2026-12-24T13:13:51.895Z","total":2,"passed":2,"failed":0,"skipped":0,"flaky":0,"durationMs":132826,"failedTests":[]},{"when":"2026-12-24T13:16:20.237Z","total":2,"passed":1,"failed":1,"skipped":0,"flaky":0,"durationMs":26856,"failedTests":["Inbound flow › FTL Receipt RDC00013W (TES)"]},{"when":"2026-12-24T13:18:04.434Z","total":2,"passed":2,"failed":0,"skipped":0,"flaky":0,"durationMs":127465,"failedTests":[]},{"when":"2026-12-27T07:51:14.904Z","total":2,"passed":2,"failed":0,"skipped":0,"flaky":0,"durationMs":165684,"failedTests":[]},{"when":"2026-12-27T07:55:22.237Z","total":2,"passed":2,"failed":0,"skipped":0,"flaky":0,"durationMs":139476,"failedTests":[]}]}</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  var tbtn=[].slice.call(document.querySelectorAll('.themes button'));
+  function setTheme(t,save){
+    if(t==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',t);
+    tbtn.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.theme===t);});
+    if(save){try{localStorage.setItem('pky-theme',t);}catch(e){}}
+  }
+  var saved='auto'; try{saved=localStorage.getItem('pky-theme')||'auto';}catch(e){}
+  setTheme(saved,false);
+  tbtn.forEach(function(b){b.addEventListener('click',function(){setTheme(b.dataset.theme,true);});});
+
+  var cards=[].slice.call(document.querySelectorAll('.tc'));
+  var segs=[].slice.call(document.querySelectorAll('.seg button'));
+  var proj=document.getElementById('proj'), sort=document.getElementById('sort'), q=document.getElementById('q');
+  var st='', pr='', term='';
+  function apply(){
+    var shown=0;
+    cards.forEach(function(c,i){
+      var ok=(!st||c.dataset.status===st)&&(!pr||c.dataset.project===pr)&&(!term||c.dataset.text.indexOf(term)>-1);
+      c.hidden=!ok; if(ok) shown++;
+      var o=i;
+      if(sort.value==='failed') o=(c.dataset.status==='failed'?0:c.dataset.status==='flaky'?1:2)*1000+i;
+      if(sort.value==='slow') o=-Number(c.dataset.dur);
+      c.style.order=o;
+    });
+    segs.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.status===st);});
+    document.getElementById('count').textContent='Showing '+shown+' of '+cards.length+' tests';
+    document.getElementById('none').hidden=shown>0;
+  }
+  segs.forEach(function(b){b.addEventListener('click',function(){st=b.dataset.status;apply();});});
+  proj.addEventListener('change',function(){pr=proj.value;apply();});
+  sort.addEventListener('change',apply);
+  q.addEventListener('input',function(){term=q.value.trim().toLowerCase();apply();});
+  document.getElementById('expand').addEventListener('click',function(){cards.forEach(function(c){if(!c.hidden)c.open=true;});});
+  document.getElementById('collapse').addEventListener('click',function(){cards.forEach(function(c){c.open=false;});});
+  [].slice.call(document.querySelectorAll('.kpi')).forEach(function(k){
+    k.addEventListener('click',function(){st=k.dataset.filter||'';pr='';proj.value='';term='';q.value='';apply();});
+  });
+
+  /* jumping to a test or step: open what is closed, scroll to it, flash it */
+  function go(){
+    var id=decodeURIComponent(location.hash.slice(1)); if(!id) return;
+    var el=document.getElementById(id); if(!el) return;
+    var card=el.closest('.tc');
+    if(card&&card.hidden){st='';pr='';term='';proj.value='';q.value='';apply();}
+    var d=el; while(d){ if(d.tagName==='DETAILS') d.open=true; d=d.parentElement; }
+    if(/^(t\d|fail-)/.test(id)){ setTimeout(function(){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(function(){el.classList.remove('flash');},1700);},30); }
+  }
+  window.addEventListener('hashchange',go); go();
+
+  /* highlight current section in the top bar */
+  var links=[].slice.call(document.querySelectorAll('.tabs a'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id);});}
+    });},{rootMargin:'-20% 0px -70% 0px'});
+    [].slice.call(document.querySelectorAll('.sec')).forEach(function(s){io.observe(s);});
+  }
+
+  /* copy buttons */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.copy'); if(!b) return;
+    var text=b.dataset.copy, old=b.textContent;
+    function done(ok){b.textContent=ok?'Copied':'Copy failed';setTimeout(function(){b.textContent=old;},1600);}
+    try{
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);});}
+      else{var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();var ok=document.execCommand('copy');document.body.removeChild(t);done(ok);}
+    }catch(err){done(false);}
+  });
+
+  /* download results, print, screenshot viewer */
+  document.getElementById('dl').addEventListener('click',function(){
+    try{
+      var blob=new Blob([document.getElementById('data').textContent],{type:'application/json'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pakyard-test-results.json';
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+    }catch(err){alert('Could not create the download in this browser.');}
+  });
+  document.getElementById('print').addEventListener('click',function(){window.print();});
+  window.addEventListener('beforeprint',function(){cards.forEach(function(c){c.open=true;});});
+  var viewer=document.getElementById('viewer');
+  [].slice.call(document.querySelectorAll('.zoom')).forEach(function(z){z.addEventListener('click',function(){
+    var im=z.querySelector('img'); viewer.querySelector('img').src=im.src; viewer.querySelector('img').alt=im.alt; viewer.showModal();
+  });});
+  viewer.addEventListener('click',function(){viewer.close();});
+})();
+</script>
+</body></html>
